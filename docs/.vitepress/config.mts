@@ -17,6 +17,7 @@ export default defineConfig({
         items: [
           { text: "Architecture", link: "/architecture" },
           { text: "Roadmap", link: "/roadmap" },
+          { text: "Implementation order", link: "/implementation-order" },
         ],
       },
       {

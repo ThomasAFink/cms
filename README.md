@@ -25,7 +25,8 @@ Read in this order:
 9. [ADR 0008 — Admin dashboard, settings, and insights](docs/adr/0008-admin-dashboard-settings-insights.md)
 10. [ADR 0009 — Git hooks, documentation site, and versioning](docs/adr/0009-hooks-docs-and-versioning.md)
 11. [Roadmap](docs/roadmap.md)
-12. [Local setup](docs/contributing/local-setup.md)
+12. [Implementation order](docs/implementation-order.md)
+13. [Local setup](docs/contributing/local-setup.md)
 
 ## Architecture at a glance
 
@@ -88,7 +89,9 @@ docs/             VitePress handbook, ADRs, and contributing guides
 
 ## Delivery order
 
-1. Import RefArch templates, quality gates, and run the local stack
+The detailed sequence is in [implementation order](docs/implementation-order.md).
+
+1. Finish foundation gaps: license, gateway routes, CMS roles, staff shell
 2. Complete first-run setup: initial admin, starter theme, public or internal profile
 3. Publish a page from the admin and open it on a phone
 4. Add posts, media, comments, dashboard, settings, and roles

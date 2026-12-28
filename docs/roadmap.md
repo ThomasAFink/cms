@@ -1,5 +1,7 @@
 # Roadmap
 
+The dependency-aware sequence, with issue numbers, is in [implementation order](./implementation-order.md).
+
 ## Milestone 0 — Foundation
 
 - Land architecture documents
