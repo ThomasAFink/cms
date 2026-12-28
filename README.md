@@ -10,7 +10,7 @@ This repository follows the [it@M Reference Architecture](https://refarch.oss.mu
 
 ## Status
 
-Architecture is defined. Application code starts after these documents are in the repository.
+The RefArch backend, admin, local stack, and Nuxt public-site shell run locally. Product features start after this foundation.
 
 Read in this order:
 
@@ -25,6 +25,7 @@ Read in this order:
 9. [ADR 0008 — Admin dashboard, settings, and insights](docs/adr/0008-admin-dashboard-settings-insights.md)
 10. [ADR 0009 — Git hooks, documentation site, and versioning](docs/adr/0009-hooks-docs-and-versioning.md)
 11. [Roadmap](docs/roadmap.md)
+12. [Local setup](docs/contributing/local-setup.md)
 
 ## Architecture at a glance
 
@@ -38,14 +39,14 @@ Browser
               └── Keycloak (OpenID Connect)
 ```
 
-| Surface | Audience | Stack |
-|---|---|---|
-| Public site | Readers | Nuxt, Vue, mobile first, SSR |
-| Admin | Editors and admins | Vue 3, Vuetify, RefArch frontend template |
-| Backend | Both surfaces | Java 25, Spring Boot, REST |
-| Gateway | All traffic | RefArch Gateway |
-| Identity | Staff and commenters | Keycloak, OAuth 2.0 / OIDC, username and password or corporate SSO |
-| Data | CMS content | PostgreSQL |
+| Surface     | Audience             | Stack                                                              |
+| ----------- | -------------------- | ------------------------------------------------------------------ |
+| Public site | Readers              | Nuxt, Vue, mobile first, SSR                                       |
+| Admin       | Editors and admins   | Vue 3, Vuetify, RefArch frontend template                          |
+| Backend     | Both surfaces        | Java 25, Spring Boot, REST                                         |
+| Gateway     | All traffic          | RefArch Gateway                                                    |
+| Identity    | Staff and commenters | Keycloak, OAuth 2.0 / OIDC, username and password or corporate SSO |
+| Data        | CMS content          | PostgreSQL                                                         |
 
 Admin sections: Dashboard, Pages, Posts, Media, Comments, Insights, Appearance, Users, Settings.
 
@@ -58,6 +59,9 @@ These match the current RefArch template requirements:
 - Node.js 26 LTS
 - npm 11+
 - Docker or Podman
+- `127.0.0.1 keycloak` in `/etc/hosts`
+
+See [local setup](docs/contributing/local-setup.md) for start commands.
 
 After clone, install Git hooks from the repository root:
 
@@ -67,9 +71,9 @@ npm install
 
 Commit subjects use `feat(GH-1): …`, `fix(GH-2): …`, or `docs(CMS): …`. See [commit messages](docs/contributing/commit-messages.md).
 
-The public site will add a Nuxt app beside the RefArch admin frontend. The local stack still uses the RefArch `stack` folder for PostgreSQL and Keycloak.
+The local stack uses the RefArch `stack` folder for PostgreSQL, Keycloak, and the gateway. Until gateway routes change, the admin is served at `/` through the gateway and the public site runs on port 3000.
 
-## Repository layout (target)
+## Repository layout
 
 ```
 backend/          Spring Boot CMS API

@@ -40,6 +40,7 @@ export default defineConfig({
           { text: "Git hooks", link: "/contributing/git-hooks" },
           { text: "Documentation site", link: "/contributing/docs" },
           { text: "Versioning", link: "/contributing/versioning" },
+          { text: "Local setup", link: "/contributing/local-setup" },
         ],
       },
     ],
