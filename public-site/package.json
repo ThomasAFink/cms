@@ -1,0 +1,33 @@
+{
+  "name": "refarch-cms-public-site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26.13 <27",
+    "npm": ">=11.20 <12"
+  },
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "lint": "nuxt prepare && prettier . --check && eslint .",
+    "fix": "prettier . --write && eslint . --fix"
+  },
+  "dependencies": {
+    "@nuxt/content": "^3.16.1",
+    "better-sqlite3": "^13.2.0",
+    "nuxt": "^4.7.1",
+    "vue": "^3.5.43",
+    "vue-router": "^5.3.1"
+  },
+  "devDependencies": {
+    "@nuxt/eslint": "^1.12.1",
+    "eslint": "^10.15.0",
+    "prettier": "3.10.1"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.3": true
+  }
+}
