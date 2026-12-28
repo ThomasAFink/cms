@@ -14,6 +14,7 @@ Public reading stays anonymous.
 
 - Keycloak is the only login source
 - The gateway keeps the RefArch OpenID Connect login, session cookie, and JWT mapping
+- Local login sessions idle out after 48 hours and cannot last longer than one week. The gateway session timeout matches the 48 hour idle timeout
 - Password login is enabled in Keycloak. Users type a username and password on the Keycloak login page. The CMS and the gateway do not add HTTP Basic Auth or a second password store
 - Corporate installs can add LDAP, Active Directory, Entra ID, or another OIDC/SAML provider in Keycloak
 - The CMS stores a local profile for each Keycloak subject

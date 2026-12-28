@@ -42,6 +42,9 @@ Local users from the RefArch stack:
 - `reader` / `reader`
 - `writer` / `writer`
 
+Login sessions idle out after 48 hours and cannot last longer than one week.
+The gateway session timeout is 48 hours.
+
 ## Start the apps
 
 ```bash
