@@ -1,0 +1,25 @@
+{
+  "name": "refarch-cms-docs",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=26.13 <27",
+    "npm": ">=11.20 <12"
+  },
+  "scripts": {
+    "dev": "vitepress dev",
+    "build": "vitepress build",
+    "preview": "vitepress preview",
+    "lint": "prettier . --check && markdownlint .",
+    "fix": "prettier . --write && markdownlint -f ."
+  },
+  "devDependencies": {
+    "markdownlint-cli": "0.50.1",
+    "prettier": "3.10.1",
+    "vitepress": "1.6.4"
+  },
+  "allowScripts": {
+    "esbuild@0.21.5": true
+  }
+}
