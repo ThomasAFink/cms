@@ -1,0 +1,11 @@
+name: Maintenance
+description: Tooling, dependencies, CI, or repository work
+title: "[Maintenance] "
+labels: ["area: ci"]
+body:
+  - type: textarea
+    id: work
+    attributes:
+      label: What needs to be done?
+    validations:
+      required: true

@@ -1,0 +1,5 @@
+# Default owner for RefArch CMS
+* @ThomasAFink
+
+# Protect CODEOWNERS itself
+/CODEOWNERS @ThomasAFink

@@ -1,0 +1,10 @@
+# All text files (* text=auto) should use the Unix line break (eol=lf) when commiting
+* text=auto eol=lf
+*.java text eol=lf
+*.xml text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.ts text eol=lf
+*.vue text eol=lf
