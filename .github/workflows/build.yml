@@ -1,0 +1,66 @@
+name: build
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      - name: Verify backend
+        working-directory: backend
+        run: mvn -B verify
+
+  admin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: admin/package-lock.json
+      - name: Install admin
+        working-directory: admin
+        run: npm ci
+      - name: Lint admin
+        working-directory: admin
+        run: npm run lint
+      - name: Test admin
+        working-directory: admin
+        run: npm test
+      - name: Build admin
+        working-directory: admin
+        run: npm run build
+
+  public-site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: public-site/package-lock.json
+      - name: Install public site
+        working-directory: public-site
+        run: npm ci
+      - name: Lint public site
+        working-directory: public-site
+        run: npm run lint
+      - name: Build public site
+        working-directory: public-site
+        run: npm run build
