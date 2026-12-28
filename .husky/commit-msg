@@ -1,0 +1,58 @@
+#!/bin/sh
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[0;33m'
+NC='\033[0m'
+
+. "$(dirname "$0")/validate-commit-message.sh"
+
+commit_msg=$(head -n 1 "$1")
+
+echo "Running commit message check..."
+validate_commit_message "$commit_msg" || exit 1
+
+staged_files=$(git diff --cached --name-only --diff-filter=ACMR)
+
+run_if_present() {
+  dir=$1
+  script=$2
+  label=$3
+  if [ -f "$dir/package.json" ] && [ -d "$dir/node_modules" ]; then
+    echo "Running $label..."
+    if ! (cd "$dir" && npm run "$script"); then
+      printf "${RED}✗ $label failed. Please fix the errors before committing.${NC}\n"
+      exit 1
+    fi
+    printf "${GREEN}✓ $label OK.${NC}\n"
+  elif [ -f "$dir/package.json" ]; then
+    printf "${YELLOW}⚠ $dir/node_modules missing. Skipping $label. Run: cd $dir && npm install${NC}\n"
+  fi
+}
+
+if echo "$staged_files" | grep -qE '^docs/'; then
+  run_if_present docs lint "docs lint"
+else
+  printf "${YELLOW}⚠ No docs changes staged. Skipping docs lint.${NC}\n"
+fi
+
+if echo "$staged_files" | grep -qE '^admin/'; then
+  run_if_present admin lint "admin lint"
+fi
+
+if echo "$staged_files" | grep -qE '^public-site/'; then
+  run_if_present public-site lint "public-site lint"
+fi
+
+if echo "$staged_files" | grep -qE '^backend/.*\.(java|xml)$|^backend/pom.xml$'; then
+  if [ -f backend/pom.xml ] && command -v mvn >/dev/null 2>&1; then
+    echo "Running backend Spotless check..."
+    if ! (cd backend && mvn -q spotless:check); then
+      printf "${RED}✗ Backend Spotless check failed. Run: cd backend && mvn spotless:apply${NC}\n"
+      exit 1
+    fi
+    printf "${GREEN}✓ Backend Spotless OK.${NC}\n"
+  else
+    printf "${YELLOW}⚠ Backend Spotless skipped. Maven or backend/pom.xml is missing.${NC}\n"
+  fi
+fi
