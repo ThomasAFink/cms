@@ -1,6 +1,7 @@
 {
   "name": "refarch-cms",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "prepare": "husky"
   },

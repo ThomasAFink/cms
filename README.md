@@ -91,7 +91,7 @@ docs/             VitePress handbook, ADRs, and contributing guides
 
 The detailed sequence is in [implementation order](docs/implementation-order.md).
 
-1. Finish foundation gaps: license, gateway routes, CMS roles, staff shell
+1. Finish foundation gaps: gateway routes, CMS roles, staff shell
 2. Complete first-run setup: initial admin, starter theme, public or internal profile
 3. Publish a page from the admin and open it on a phone
 4. Add posts, media, comments, dashboard, settings, and roles
@@ -101,4 +101,4 @@ WordPress feature parity is a long-term product goal. The first shippable slice 
 
 ## License
 
-To be decided.
+MIT. See [LICENSE](LICENSE).
