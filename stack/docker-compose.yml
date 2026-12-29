@@ -130,6 +130,7 @@ services:
       SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_ROUTES_4_PREDICATES_0: Path=/**
       # Public website reads. /admin and mutating /api calls stay authenticated.
       # CSRF stays on; do not add these paths to csrf-whitelisted.
+      # RefArch binds refarch.security.public-patterns from REFARCH_SECURITY_PUBLICPATTERNS_*.
       REFARCH_SECURITY_PUBLICPATTERNS_0_PATTERN: /
       REFARCH_SECURITY_PUBLICPATTERNS_0_METHODS_0: GET
       REFARCH_SECURITY_PUBLICPATTERNS_0_METHODS_1: HEAD

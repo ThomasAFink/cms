@@ -67,3 +67,22 @@ npm run dev
 Open the public site at `http://localhost:8083`.
 Open the admin through the gateway at `http://localhost:8083/admin`.
 Unauthenticated `/admin` requests redirect to Keycloak.
+
+## Verify gateway routes
+
+The RefArch gateway reads `refarch.security.public-patterns` from the `REFARCH_SECURITY_PUBLICPATTERNS_*` variables in `stack/docker-compose.yml`. Paths that are not public stay authenticated, and CSRF stays on for browser writes.
+
+With the stack, backend, admin, and public site running:
+
+```bash
+curl -sI http://localhost:8083/
+curl -sI http://localhost:8083/about
+curl -sI http://localhost:8083/api/public/pages
+curl -sI http://localhost:8083/admin
+```
+
+Expected results:
+
+- `/`, `/about`, and `/api/public/pages` return `200` without a session
+- `/admin` returns `302` to `/oauth2/authorization/sso`
+- Following that login start URL continues to the Keycloak sign-in page
