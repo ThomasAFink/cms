@@ -70,7 +70,7 @@ After clone, install Git hooks from the repository root:
 npm install
 ```
 
-Commit subjects use `feat(GH-1): …`, `fix(GH-2): …`, or `docs(CMS): …`. See [commit messages](docs/contributing/commit-messages.md).
+Commit subjects use `feat(GH-1): …`, `fix(GH-2): …`, or `docs(CMS): …`. See [commit messages](docs/contributing/commit-messages.md). Pull requests are reviewed by CodeRabbit. See [code reviews](docs/contributing/code-reviews.md).
 
 The local stack uses the RefArch `stack` folder for PostgreSQL, Keycloak, and the gateway. Until gateway routes change, the admin is served at `/` through the gateway and the public site runs on port 3000.
 

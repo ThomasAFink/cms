@@ -17,6 +17,7 @@ Use three test layers.
 - Admin and public site: ESLint, Prettier, vue-tsc or Nuxt typecheck, Vitest
 - Workflows follow RefArch: build, actionlint, CodeQL, Trivy, dependency review, Compose healthcheck
 - Commit subjects are checked locally by Husky and on pull requests
+- CodeRabbit posts an automated review on every pull request
 - Docs lint and GitHub Pages deploy run when `docs/` changes
 - Renovate keeps Maven, npm, Docker, and GitHub Action versions current, using the RefArch Renovate preset where it fits this repository
 

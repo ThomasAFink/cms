@@ -13,6 +13,8 @@ Initial setup from [#55](https://github.com/ThomasAFink/cms/issues/55) is comple
 - Nuxt public-site shell starts on port 3000
 - Module CI runs backend verify, admin lint/test/build, and public-site lint/build
 - Local login sessions idle out after 48 hours and last at most one week ([#56](https://github.com/ThomasAFink/cms/issues/56))
+- The MIT license is on the repository ([#24](https://github.com/ThomasAFink/cms/issues/24))
+- CodeRabbit is configured for pull request reviews ([#58](https://github.com/ThomasAFink/cms/issues/58))
 
 Setup is not the finished product. These gaps remain before feature work can feel like a CMS:
 
@@ -107,7 +109,9 @@ These issues are done even if they are still open:
 - [#53](https://github.com/ThomasAFink/cms/issues/53) GitHub Pages deploy
 - [#55](https://github.com/ThomasAFink/cms/issues/55) initial project setup
 - [#56](https://github.com/ThomasAFink/cms/issues/56) session timeouts
+- [#57](https://github.com/ThomasAFink/cms/issues/57) implementation order
 - [#24](https://github.com/ThomasAFink/cms/issues/24) MIT license
+- [#58](https://github.com/ThomasAFink/cms/issues/58) CodeRabbit pull request reviews
 
 ## Next issue to implement
 

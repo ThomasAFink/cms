@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# RefArch-style CodeRabbit reviews for ThomasAFink/cms.
+# PMD and ESLint stay off here because module CI already runs those checks.
+reviews:
+  profile: "assertive"
+  review_status: true
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+  tools:
+    pmd:
+      enabled: false
+    eslint:
+      enabled: false
+  finishing_touches:
+    docstrings:
+      enabled: false

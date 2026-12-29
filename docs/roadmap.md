@@ -5,7 +5,7 @@ The dependency-aware sequence, with issue numbers, is in [implementation order](
 ## Milestone 0 — Foundation
 
 - Land architecture documents
-- MIT license, repo templates, CODEOWNERS, rulesets, and project board
+- MIT license, repo templates, CODEOWNERS, CodeRabbit reviews, rulesets, and project board
 - Husky commit hooks and commit message convention
 - VitePress docs and GitHub Pages deploy
 - Semantic Versioning and release tags
