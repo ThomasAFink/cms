@@ -9,6 +9,7 @@ import vueDevTools from "vite-plugin-vue-devtools";
 import vuetify, { transformAssetUrls } from "vite-plugin-vuetify";
 import VueRouter from "vue-router/vite";
 
+import { AdminHealthPlugin } from "./admin-health-plugin.ts";
 import { EncodeBracketsPlugin, extendRoute } from "./encode-brackets-plugin.ts";
 
 // https://vitejs.dev/config/
@@ -46,6 +47,7 @@ export default defineConfig(({ mode }) => {
         },
       }),
       vueDevTools(),
+      AdminHealthPlugin(),
       VueI18nPlugin({
         include: resolve(
           dirname(fileURLToPath(import.meta.url)),

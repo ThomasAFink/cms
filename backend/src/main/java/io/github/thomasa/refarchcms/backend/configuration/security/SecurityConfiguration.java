@@ -37,10 +37,13 @@ public class SecurityConfiguration {
                         PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/actuator/info"),
                         // allow access to /actuator/health for OpenShift Health Check
                         PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/actuator/health"),
+                        PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.HEAD, "/actuator/health"),
                         // allow access to /actuator/health/liveness for OpenShift Liveness Check
                         PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/actuator/health/liveness"),
+                        PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.HEAD, "/actuator/health/liveness"),
                         // allow access to /actuator/health/readiness for OpenShift Readiness Check
                         PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/actuator/health/readiness"),
+                        PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.HEAD, "/actuator/health/readiness"),
                         // allow access to opean-api endpoints
                         PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/v3/api-docs"),
                         PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/v3/api-docs.yaml"),

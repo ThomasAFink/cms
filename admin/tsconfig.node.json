@@ -5,7 +5,8 @@
     "vitest.config.ts",
     "eslint.config.ts",
     "eslint-require-data-test-plugin.ts",
-    "encode-brackets-plugin.ts" // temporary fix
+    "encode-brackets-plugin.ts", // temporary fix
+    "admin-health-plugin.ts"
   ],
   "compilerOptions": {
     /* Build */
