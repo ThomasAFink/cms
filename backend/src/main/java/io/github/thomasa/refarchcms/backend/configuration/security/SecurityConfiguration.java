@@ -51,7 +51,14 @@ public class SecurityConfiguration {
                         PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/actuator/sbom"),
                         PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/actuator/sbom/application"),
                         // allow access to /actuator/metrics for Prometheus monitoring in OpenShift
-                        PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/actuator/metrics"))
+                        PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/actuator/metrics"),
+                        // published content reads for the public site
+                        PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/public/**"),
+                        PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.HEAD, "/public/**"),
+                        PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/api/public/**"),
+                        PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.HEAD, "/api/public/**"),
+                        // keep public 404s from turning into 401 on the error dispatch
+                        PathPatternRequestMatcher.withDefaults().matcher("/error"))
                         .permitAll())
                 .authorizeHttpRequests((requests) -> requests
                         .anyRequest()

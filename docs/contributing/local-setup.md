@@ -64,5 +64,6 @@ npm install
 npm run dev
 ```
 
-Open the admin through the gateway at `http://localhost:8083`.
-The public-site shell runs at `http://localhost:3000` until the gateway routes `/` to it.
+Open the public site at `http://localhost:8083`.
+Open the admin through the gateway at `http://localhost:8083/admin`.
+Unauthenticated `/admin` requests redirect to Keycloak.

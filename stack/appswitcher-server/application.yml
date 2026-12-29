@@ -1,7 +1,7 @@
 appswitcher.apps:
   vue-devtools:
     display-name: Vue Devtools
-    url: http://localhost:8081/__devtools__/
+    url: http://localhost:8081/admin/__devtools__/
     image-url: http://localhost:8084/logos/Vue.png
     tags:
       - global

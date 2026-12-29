@@ -57,6 +57,7 @@ export default defineConfig(({ mode }) => {
         apply: "serve", // Ensures plugin is only applied during serve, see https://vite.dev/guide/using-plugins#conditional-application
       },
     ],
+    base: "/admin/",
     server: {
       host: true,
       port: 8081,

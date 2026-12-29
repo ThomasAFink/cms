@@ -18,9 +18,8 @@ Initial setup from [#55](https://github.com/ThomasAFink/cms/issues/55) is comple
 
 Setup is not the finished product. These gaps remain before feature work can feel like a CMS:
 
-- The gateway still sends `/` to the admin, not the public site ([#3](https://github.com/ThomasAFink/cms/issues/3))
 - Keycloak still has RefArch `reader` / `writer` roles, not CMS roles ([#5](https://github.com/ThomasAFink/cms/issues/5))
-- Opening the admin on port 8081 can flicker, because login belongs on the gateway at port 8083
+- Opening the admin on port 8081 can flicker, because login belongs on the gateway at `http://localhost:8083/admin`
 - `cmsautomation`, CodeQL, Trivy, Renovate, rulesets, and the project board are not in place yet
 
 ## Order
@@ -29,12 +28,11 @@ Work top to bottom. Later items depend on earlier ones.
 
 ### 1. Finish the foundation
 
-1. Wire gateway routes: `/` public site, `/admin` admin, `/api` backend, public read routes unauthenticated ([#3](https://github.com/ThomasAFink/cms/issues/3))
-2. Expose health through the gateway without breaking login ([#6](https://github.com/ThomasAFink/cms/issues/6))
-3. Create CMS Keycloak roles and local user profiles ([#5](https://github.com/ThomasAFink/cms/issues/5))
-4. Keep Keycloak username and password login, and turn the admin into the CMS staff shell ([#18](https://github.com/ThomasAFink/cms/issues/18), [#7](https://github.com/ThomasAFink/cms/issues/7))
-5. Add remaining security and repo hygiene: Renovate, CodeQL, Trivy, dependency review, actionlint, rulesets ([#23](https://github.com/ThomasAFink/cms/issues/23), [#26](https://github.com/ThomasAFink/cms/issues/26))
-6. Publish the CMS OpenAPI contract ([#29](https://github.com/ThomasAFink/cms/issues/29))
+1. Expose health through the gateway without breaking login ([#6](https://github.com/ThomasAFink/cms/issues/6))
+2. Create CMS Keycloak roles and local user profiles ([#5](https://github.com/ThomasAFink/cms/issues/5))
+3. Keep Keycloak username and password login, and turn the admin into the CMS staff shell ([#18](https://github.com/ThomasAFink/cms/issues/18), [#7](https://github.com/ThomasAFink/cms/issues/7))
+4. Add remaining security and repo hygiene: Renovate, CodeQL, Trivy, dependency review, actionlint, rulesets ([#23](https://github.com/ThomasAFink/cms/issues/23), [#26](https://github.com/ThomasAFink/cms/issues/26))
+5. Publish the CMS OpenAPI contract ([#29](https://github.com/ThomasAFink/cms/issues/29))
 
 Do not start pages, posts, or the setup wizard before gateway routes and CMS roles exist. Those features need `/admin`, public `/`, and real roles.
 
@@ -112,7 +110,8 @@ These issues are done even if they are still open:
 - [#57](https://github.com/ThomasAFink/cms/issues/57) implementation order
 - [#24](https://github.com/ThomasAFink/cms/issues/24) MIT license
 - [#58](https://github.com/ThomasAFink/cms/issues/58) CodeRabbit pull request reviews
+- [#3](https://github.com/ThomasAFink/cms/issues/3) gateway routes for `/`, `/admin`, and `/api`
 
 ## Next issue to implement
 
-Start with [#3](https://github.com/ThomasAFink/cms/issues/3): gateway routes for the public site, admin, and API. That unblocks first-run setup and the first published page.
+Start with [#6](https://github.com/ThomasAFink/cms/issues/6): health through the gateway without breaking login. Gateway routes for `/`, `/admin`, and `/api` are in place.

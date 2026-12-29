@@ -72,7 +72,7 @@ npm install
 
 Commit subjects use `feat(GH-1): …`, `fix(GH-2): …`, or `docs(CMS): …`. See [commit messages](docs/contributing/commit-messages.md). Pull requests are reviewed by CodeRabbit. See [code reviews](docs/contributing/code-reviews.md).
 
-The local stack uses the RefArch `stack` folder for PostgreSQL, Keycloak, and the gateway. Until gateway routes change, the admin is served at `/` through the gateway and the public site runs on port 3000.
+The local stack uses the RefArch `stack` folder for PostgreSQL, Keycloak, and the gateway. Open `http://localhost:8083` for the public site and `http://localhost:8083/admin` for the editorial admin.
 
 ## Repository layout
 
