@@ -20,4 +20,13 @@ export default defineNuxtConfig({
     },
   },
   css: ["~/assets/css/main.css"],
+  devServer: {
+    host: "0.0.0.0",
+    port: 3000,
+  },
+  vite: {
+    server: {
+      allowedHosts: ["host.docker.internal", "localhost"],
+    },
+  },
 })
