@@ -1,0 +1,28 @@
+id: add CMS roles
+author: Default
+realm: local_realm
+changes:
+  - addRole:
+      name: admin
+      description: Settings, users, themes, plugins, and all content
+      clientRole: true
+      clientId: local
+      composite: false
+  - addRole:
+      name: editor
+      description: All pages, posts, comments, and media
+      clientRole: true
+      clientId: local
+      composite: false
+  - addRole:
+      name: author
+      description: Own posts and media uploads
+      clientRole: true
+      clientId: local
+      composite: false
+  - addRole:
+      name: contributor
+      description: Own drafts without publishing
+      clientRole: true
+      clientId: local
+      composite: false

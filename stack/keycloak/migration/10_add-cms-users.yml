@@ -1,0 +1,44 @@
+id: add CMS users
+author: Default
+realm: local_realm
+changes:
+  - addUser:
+      name: admin
+      lastName: Admin
+      firstName: Local
+      enabled: true
+      emailVerified: true
+      email: admin@local.cms
+  - updateUserPassword:
+      name: admin
+      password: "admin"
+  - addUser:
+      name: editor
+      lastName: Editor
+      firstName: Local
+      enabled: true
+      emailVerified: true
+      email: editor@local.cms
+  - updateUserPassword:
+      name: editor
+      password: "editor"
+  - addUser:
+      name: author
+      lastName: Author
+      firstName: Local
+      enabled: true
+      emailVerified: true
+      email: author@local.cms
+  - updateUserPassword:
+      name: author
+      password: "author"
+  - addUser:
+      name: contributor
+      lastName: Contributor
+      firstName: Local
+      enabled: true
+      emailVerified: true
+      email: contributor@local.cms
+  - updateUserPassword:
+      name: contributor
+      password: "contributor"

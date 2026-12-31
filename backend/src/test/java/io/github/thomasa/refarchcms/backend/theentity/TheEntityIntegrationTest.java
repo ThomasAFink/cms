@@ -15,6 +15,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -71,7 +73,7 @@ class TheEntityIntegrationTest {
             restTestClient
                     .get()
                     .uri("/theEntity/{theEntityID}", testEntityId)
-                    .header(HttpHeaders.AUTHORIZATION, "Bearer reader")
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer author")
                     .exchange()
                     .expectStatus().isOk()
                     .expectHeader().contentType(MediaType.APPLICATION_JSON)
@@ -93,7 +95,7 @@ class TheEntityIntegrationTest {
                             .queryParam("pageNumber", "0")
                             .queryParam("pageSize", "10")
                             .build())
-                    .header(HttpHeaders.AUTHORIZATION, "Bearer reader")
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer author")
                     .exchange()
                     .expectStatus().isOk()
                     .expectHeader().contentType(MediaType.APPLICATION_JSON)
@@ -113,7 +115,7 @@ class TheEntityIntegrationTest {
 
             final TheEntityResponseDTO responseDTO = restTestClient.post()
                     .uri("/theEntity")
-                    .header(HttpHeaders.AUTHORIZATION, "Bearer writer")
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer editor")
                     .body(requestDTO)
                     .accept(MediaType.APPLICATION_JSON)
                     .exchange()
@@ -132,6 +134,20 @@ class TheEntityIntegrationTest {
             assertThat(theEntity).isPresent();
             assertThat(theEntity.get().getTextAttribute()).isEqualTo(value);
         }
+
+        @ParameterizedTest
+        @ValueSource(strings = { "author", "contributor", "reader" })
+        void givenNonEditorRole_thenEntityIsRejected(final String role) {
+            final TheEntityRequestDTO requestDTO = new TheEntityRequestDTO("Nope");
+
+            restTestClient.post()
+                    .uri("/theEntity")
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + role)
+                    .body(requestDTO)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .exchange()
+                    .expectStatus().isForbidden();
+        }
     }
 
     @Nested
@@ -143,7 +159,7 @@ class TheEntityIntegrationTest {
 
             restTestClient.put()
                     .uri("/theEntity/{theEntityId}", testEntityId)
-                    .header(HttpHeaders.AUTHORIZATION, "Bearer writer")
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer editor")
                     .body(requestDTO)
                     .accept(MediaType.APPLICATION_JSON)
                     .exchange()
@@ -166,7 +182,7 @@ class TheEntityIntegrationTest {
         void givenEntityId_thenEntityIsDeleted() {
             restTestClient.delete()
                     .uri("/theEntity/{theEntityID}", testEntityId)
-                    .header(HttpHeaders.AUTHORIZATION, "Bearer writer")
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer editor")
                     .exchange()
                     .expectStatus().isOk();
 

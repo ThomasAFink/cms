@@ -22,7 +22,9 @@ public class TestSecurityConfiguration {
 
     private final SecurityProperties securityProperties;
 
-    private static final List<String> MOCKED_ROLES = List.of("reader", "writer");
+    private static final List<String> MOCKED_ROLES = List.of("admin", "editor", "author", "contributor", "reader");
+    public static final String LONG_SUBJECT_TOKEN = "admin-long-subject";
+    public static final String LONG_SUBJECT = "f:e9aef1fd-56ea-4671-bbd9-03e6063e8b59:very-long-ldap-username-for-cms-profile";
 
     @Bean
     public JwtDecoder mockedJwtDecoder() {
@@ -30,15 +32,21 @@ public class TestSecurityConfiguration {
 
         MOCKED_ROLES.forEach(role -> {
             Mockito.when(mockedJwtDecoder.decode(role))
-                    .thenReturn(jwtWithRole(role));
+                    .thenReturn(jwtWithRole(role, role + "-subject"));
         });
+        Mockito.when(mockedJwtDecoder.decode(LONG_SUBJECT_TOKEN))
+                .thenReturn(jwtWithRole("admin", LONG_SUBJECT));
 
         return mockedJwtDecoder;
     }
 
-    private Jwt jwtWithRole(String role) {
+    private Jwt jwtWithRole(String role, String subject) {
         return Jwt.withTokenValue(role)
                 .header("alg", "none")
+                .subject(subject)
+                .claim("preferred_username", role)
+                .claim("email", role + "@example.com")
+                .claim("name", "Local " + role)
                 .claim(
                         "resource_access",
                         Map.of(

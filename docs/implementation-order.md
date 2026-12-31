@@ -18,7 +18,6 @@ Initial setup from [#55](https://github.com/ThomasAFink/cms/issues/55) is comple
 
 Setup is not the finished product. These gaps remain before feature work can feel like a CMS:
 
-- Keycloak still has RefArch `reader` / `writer` roles, not CMS roles ([#5](https://github.com/ThomasAFink/cms/issues/5))
 - Opening the admin on port 8081 can flicker, because login belongs on the gateway at `http://localhost:8083/admin`
 - `cmsautomation`, CodeQL, Trivy, Renovate, rulesets, and the project board are not in place yet
 
@@ -28,10 +27,9 @@ Work top to bottom. Later items depend on earlier ones.
 
 ### 1. Finish the foundation
 
-1. Create CMS Keycloak roles and local user profiles ([#5](https://github.com/ThomasAFink/cms/issues/5))
-2. Keep Keycloak username and password login, and turn the admin into the CMS staff shell ([#18](https://github.com/ThomasAFink/cms/issues/18), [#7](https://github.com/ThomasAFink/cms/issues/7))
-3. Add remaining security and repo hygiene: Renovate, CodeQL, Trivy, dependency review, actionlint, rulesets ([#23](https://github.com/ThomasAFink/cms/issues/23), [#26](https://github.com/ThomasAFink/cms/issues/26))
-4. Publish the CMS OpenAPI contract ([#29](https://github.com/ThomasAFink/cms/issues/29))
+1. Keep Keycloak username and password login, and turn the admin into the CMS staff shell ([#18](https://github.com/ThomasAFink/cms/issues/18), [#7](https://github.com/ThomasAFink/cms/issues/7))
+2. Add remaining security and repo hygiene: Renovate, CodeQL, Trivy, dependency review, actionlint, rulesets ([#23](https://github.com/ThomasAFink/cms/issues/23), [#26](https://github.com/ThomasAFink/cms/issues/26))
+3. Publish the CMS OpenAPI contract ([#29](https://github.com/ThomasAFink/cms/issues/29))
 
 Do not start pages, posts, or the setup wizard before gateway routes and CMS roles exist. Those features need `/admin`, public `/`, and real roles.
 
@@ -111,7 +109,8 @@ These issues are done even if they are still open:
 - [#58](https://github.com/ThomasAFink/cms/issues/58) CodeRabbit pull request reviews
 - [#3](https://github.com/ThomasAFink/cms/issues/3) gateway routes for `/`, `/admin`, and `/api`
 - [#6](https://github.com/ThomasAFink/cms/issues/6) health checks through the gateway
+- [#5](https://github.com/ThomasAFink/cms/issues/5) CMS Keycloak roles and local user profiles
 
 ## Next issue to implement
 
-Start with [#5](https://github.com/ThomasAFink/cms/issues/5): CMS Keycloak roles and local user profiles. Gateway routes and health checks are in place.
+Start with [#18](https://github.com/ThomasAFink/cms/issues/18) and [#7](https://github.com/ThomasAFink/cms/issues/7): keep Keycloak username and password login, and turn the admin into the CMS staff shell. Gateway routes, health checks, and CMS roles are in place.
