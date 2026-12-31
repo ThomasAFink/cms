@@ -69,7 +69,7 @@ class UserProfileIntegrationTest {
     }
 
     @Test
-    void givenFederatedSubjectLongerThan64_thenPersistProfile() {
+    void givenLongFederatedSubject_thenPersistProfile() {
         restTestClient
                 .get()
                 .uri("/profile")
