@@ -48,13 +48,11 @@ public class UserProfileService {
     }
 
     @PreAuthorize(Authorities.PROFILE_READ)
-    @Transactional
     public UserProfileResponseDTO getCurrentProfile() {
         return toDto(syncCurrentUser());
     }
 
     @PreAuthorize(Authorities.PROFILE_STAFF)
-    @Transactional
     public UserProfileResponseDTO getCurrentStaffProfile() {
         return toDto(syncCurrentUser());
     }
