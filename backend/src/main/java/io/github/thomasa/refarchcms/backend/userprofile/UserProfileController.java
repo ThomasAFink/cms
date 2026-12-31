@@ -18,12 +18,18 @@ public class UserProfileController {
     private final UserProfileService userProfileService;
 
     /// Returns the local CMS profile for the authenticated Keycloak subject.
+    ///
+    /// Requires the default role-based CMS authorities. The optional `keycloak-permissions` profile is
+    /// not supported.
     @GetMapping
     public UserProfileResponseDTO getCurrentProfile() {
         return userProfileService.getCurrentProfile();
     }
 
     /// Returns the current profile for staff roles. Readers are rejected.
+    ///
+    /// Requires the default role-based CMS authorities. The optional `keycloak-permissions` profile is
+    /// not supported.
     @GetMapping("/staff")
     public UserProfileResponseDTO getCurrentStaffProfile() {
         return userProfileService.getCurrentStaffProfile();

@@ -45,7 +45,7 @@ Local CMS users. Each password matches the username:
 - `contributor` / `contributor`
 - `reader` / `reader`
 
-After login, the backend stores a local profile for the Keycloak subject. `GET /api/profile` returns that profile. `GET /api/profile/staff` accepts staff roles and rejects `reader`.
+After login, the backend stores a local profile for the Keycloak subject. `GET /api/profile` returns that profile. `GET /api/profile/staff` accepts staff roles and rejects `reader`. These endpoints use the default role-based Keycloak client roles. The optional `keycloak-permissions` profile is not supported.
 
 Login sessions idle out after 48 hours and cannot last longer than one week.
 The gateway session timeout is 48 hours.
