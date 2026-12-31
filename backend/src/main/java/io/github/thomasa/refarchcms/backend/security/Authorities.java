@@ -7,19 +7,24 @@ package io.github.thomasa.refarchcms.backend.security;
 /// [org.springframework.security.access.prepost.PreAuthorize]).
 @SuppressWarnings("PMD.DataClass")
 public final class Authorities {
-    // Role based auth (default)
-    public static final String THEENTITY_GET = "hasAnyRole('reader', 'writer')";
-    public static final String THEENTITY_GET_ALL = "hasAnyRole('reader', 'writer')";
-    public static final String THEENTITY_CREATE = "hasAnyRole('writer')";
-    public static final String THEENTITY_UPDATE = "hasAnyRole('writer')";
-    public static final String THEENTITY_DELETE = "hasAnyRole('writer')";
+    public static final String ROLE_ADMIN = "admin";
+    public static final String ROLE_EDITOR = "editor";
+    public static final String ROLE_AUTHOR = "author";
+    public static final String ROLE_CONTRIBUTOR = "contributor";
+    public static final String ROLE_READER = "reader";
 
-    // Permissions based auth
-    // public static final String THEENTITY_GET = "hasAuthority('REFARCH_THEENTITY_READ')";
-    // public static final String THEENTITY_GET_ALL = "hasAuthority('REFARCH_THEENTITY_READ')";
-    // public static final String THEENTITY_CREATE = "hasAuthority('REFARCH_THEENTITY_WRITE')";
-    // public static final String THEENTITY_UPDATE = "hasAuthority('REFARCH_THEENTITY_WRITE')";
-    // public static final String THEENTITY_DELETE = "hasAuthority('REFARCH_THEENTITY_DELETE')";
+    public static final String HAS_CMS_ROLE = "hasAnyRole('admin', 'editor', 'author', 'contributor', 'reader')";
+    public static final String HAS_STAFF_ROLE = "hasAnyRole('admin', 'editor', 'author', 'contributor')";
+
+    // Sample RefArch entity kept until CMS content APIs replace it
+    public static final String THEENTITY_GET = HAS_CMS_ROLE;
+    public static final String THEENTITY_GET_ALL = HAS_CMS_ROLE;
+    public static final String THEENTITY_CREATE = "hasAnyRole('admin', 'editor')";
+    public static final String THEENTITY_UPDATE = "hasAnyRole('admin', 'editor')";
+    public static final String THEENTITY_DELETE = "hasAnyRole('admin', 'editor')";
+
+    public static final String PROFILE_READ = HAS_CMS_ROLE;
+    public static final String PROFILE_STAFF = HAS_STAFF_ROLE;
 
     private Authorities() {
         throw new UnsupportedOperationException("This is a utility class and cannot be instantiated");

@@ -1,9 +1,11 @@
 package io.github.thomasa.refarchcms.backend.configuration.security;
 
+import io.github.thomasa.refarchcms.backend.userprofile.UserProfileSyncFilter;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.restclient.autoconfigure.RestClientAutoConfiguration;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
@@ -13,6 +15,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
@@ -28,6 +31,14 @@ import org.springframework.security.web.servlet.util.matcher.PathPatternRequestM
 @Slf4j
 public class SecurityConfiguration {
     private final Optional<KeycloakPermissionsAuthoritiesConverter> keycloakPermissionsAuthoritiesConverter;
+    private final UserProfileSyncFilter userProfileSyncFilter;
+
+    @Bean
+    public FilterRegistrationBean<UserProfileSyncFilter> userProfileSyncFilterRegistration(final UserProfileSyncFilter filter) {
+        final FilterRegistrationBean<UserProfileSyncFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
+    }
 
     @Bean
     public SecurityFilterChain filterChain(final HttpSecurity http) throws Exception {
@@ -77,6 +88,7 @@ public class SecurityConfiguration {
                             log.info("Using role-based authorization. Start with 'keycloak-permissions' profile to use permission-based authorization.");
                             oAuth2ResourceServerConfigurer.jwt(Customizer.withDefaults());
                         }));
+        http.addFilterAfter(userProfileSyncFilter, BearerTokenAuthenticationFilter.class);
 
         return http.build();
     }

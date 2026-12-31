@@ -7,11 +7,11 @@
           height="200"
           src="@/assets/logo.png"
         />
-        <p v-if="isWriter">
-          {{ t("views.index.isWriterText") }}
+        <p v-if="hasCmsRole">
+          {{ t("views.index.hasCmsRoleText") }}
         </p>
         <p v-else>
-          {{ t("views.index.isNotWriterText") }}
+          {{ t("views.index.hasNoCmsRoleText") }}
         </p>
       </v-col>
 
@@ -44,11 +44,11 @@ import { checkHealth } from "@/apis/healthstate-client";
 import useHasAnyRole from "@/composables/useHasAnyRole";
 import { STATUS_INDICATORS } from "@/constants";
 import { useSnackbarStore } from "@/stores/snackbar";
-import { Role } from "@/types/Role";
+import { CMS_ROLES } from "@/types/Role";
 
 const { t } = useI18n();
 
-const isWriter = useHasAnyRole(Role.WRITER);
+const hasCmsRole = useHasAnyRole([...CMS_ROLES]);
 
 const snackbarStore = useSnackbarStore();
 const apiGwStatus = ref("DOWN");

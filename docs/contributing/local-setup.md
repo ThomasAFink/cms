@@ -37,10 +37,15 @@ Services:
 - pgAdmin: `http://localhost:5050`
 - AppSwitcher: `http://localhost:8084`
 
-Local users from the RefArch stack:
+Local CMS users. Each password matches the username:
 
+- `admin` / `admin`
+- `editor` / `editor`
+- `author` / `author`
+- `contributor` / `contributor`
 - `reader` / `reader`
-- `writer` / `writer`
+
+After login, the backend stores a local profile for the Keycloak subject. `GET /api/profile` returns that profile. `GET /api/profile/staff` accepts staff roles and rejects `reader`.
 
 Login sessions idle out after 48 hours and cannot last longer than one week.
 The gateway session timeout is 48 hours.

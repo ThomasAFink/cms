@@ -25,10 +25,10 @@
 import { useI18n } from "vue-i18n";
 
 import useHasAnyRole from "@/composables/useHasAnyRole";
-import { Role } from "@/types/Role";
+import { CMS_ROLES } from "@/types/Role";
 
 const showDrawer = defineModel<boolean>({ required: true });
-const showGetStarted = useHasAnyRole([Role.READER, Role.WRITER]);
+const showGetStarted = useHasAnyRole([...CMS_ROLES]);
 
 const { t } = useI18n();
 </script>

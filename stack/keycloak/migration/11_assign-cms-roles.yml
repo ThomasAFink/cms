@@ -1,0 +1,20 @@
+id: assign CMS roles to users
+author: Default
+realm: local_realm
+changes:
+  - assignRole:
+      user: admin
+      role: admin
+      clientId: local
+  - assignRole:
+      user: editor
+      role: editor
+      clientId: local
+  - assignRole:
+      user: author
+      role: author
+      clientId: local
+  - assignRole:
+      user: contributor
+      role: contributor
+      clientId: local

@@ -22,7 +22,7 @@ public class TestSecurityConfiguration {
 
     private final SecurityProperties securityProperties;
 
-    private static final List<String> MOCKED_ROLES = List.of("reader", "writer");
+    private static final List<String> MOCKED_ROLES = List.of("admin", "editor", "author", "contributor", "reader");
 
     @Bean
     public JwtDecoder mockedJwtDecoder() {
@@ -39,6 +39,10 @@ public class TestSecurityConfiguration {
     private Jwt jwtWithRole(String role) {
         return Jwt.withTokenValue(role)
                 .header("alg", "none")
+                .subject(role + "-subject")
+                .claim("preferred_username", role)
+                .claim("email", role + "@example.com")
+                .claim("name", "Local " + role)
                 .claim(
                         "resource_access",
                         Map.of(

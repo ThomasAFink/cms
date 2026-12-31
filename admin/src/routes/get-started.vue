@@ -42,13 +42,13 @@ import { useI18n } from "vue-i18n";
 
 import YesNoDialog from "@/components/common/YesNoDialog.vue";
 import { useSaveLeave } from "@/composables/useSaveLeave";
-import { Role } from "@/types/Role";
+import { CMS_ROLES } from "@/types/Role";
 
 const { t } = useI18n();
 
 definePage({
   meta: {
-    hasAnyRole: [Role.READER, Role.WRITER],
+    hasAnyRole: [...CMS_ROLES],
   },
 });
 
