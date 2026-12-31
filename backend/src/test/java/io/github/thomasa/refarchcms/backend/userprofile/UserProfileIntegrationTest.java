@@ -69,6 +69,18 @@ class UserProfileIntegrationTest {
     }
 
     @Test
+    void givenAuthenticatedTheEntityRequest_thenPersistProfileFromFilter() {
+        restTestClient
+                .get()
+                .uri("/theEntity")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer reader")
+                .exchange()
+                .expectStatus().isOk();
+
+        assertThat(userProfileRepository.findByKeycloakSubject("reader-subject")).isPresent();
+    }
+
+    @Test
     void givenLongFederatedSubject_thenPersistProfile() {
         restTestClient
                 .get()
