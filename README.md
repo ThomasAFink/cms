@@ -74,6 +74,22 @@ Commit subjects use `feat(GH-1): …`, `fix(GH-2): …`, or `docs(CMS): …`. Se
 
 The local stack uses the RefArch `stack` folder for PostgreSQL, Keycloak, and the gateway. Open `http://localhost:8083` for the public site and `http://localhost:8083/admin` for the editorial admin.
 
+## Local health checklist
+
+With the stack, backend, admin, and public site running, these checks prove each component is up. Run them from the repository root. Unauthenticated `/admin` still redirects to Keycloak.
+
+```bash
+curl -sS -o /dev/null -w "%{http_code}\n" http://localhost:8083/actuator/health
+curl -sS -o /dev/null -w "%{http_code}\n" http://localhost:8083/api/actuator/health
+curl -sS -o /dev/null -w "%{http_code}\n" http://localhost:8083/admin/actuator/health
+curl -sS -o /dev/null -w "%{http_code}\n" http://localhost:8083/health
+curl -sS -o /dev/null -w "%{http_code}\n" http://keycloak:8100/auth/realms/local_realm
+docker compose -f stack/docker-compose.yml exec postgres pg_isready -d postgres -U admin
+curl -sI http://localhost:8083/admin
+```
+
+Expected results: the first five commands print `200`, Postgres reports that it is accepting connections, and `/admin` returns `302` to `/oauth2/authorization/sso`.
+
 ## Repository layout
 
 ```
