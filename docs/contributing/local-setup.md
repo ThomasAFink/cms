@@ -70,19 +70,19 @@ Unauthenticated `/admin` requests redirect to Keycloak.
 
 ## Verify local health
 
-With the stack, backend, admin, and public site running:
+Return to the repository root first. Earlier start steps leave the shell in `stack`, `backend`, `admin`, or `public-site`. With the stack, backend, admin, and public site running:
 
 ```bash
-curl -sf http://localhost:8083/actuator/health
-curl -sf http://localhost:8083/api/actuator/health
-curl -sf http://localhost:8083/admin/actuator/health
-curl -sf http://localhost:8083/health
-curl -sf http://keycloak:8100/auth/realms/local_realm
+curl -sS -o /dev/null -w "%{http_code}\n" http://localhost:8083/actuator/health
+curl -sS -o /dev/null -w "%{http_code}\n" http://localhost:8083/api/actuator/health
+curl -sS -o /dev/null -w "%{http_code}\n" http://localhost:8083/admin/actuator/health
+curl -sS -o /dev/null -w "%{http_code}\n" http://localhost:8083/health
+curl -sS -o /dev/null -w "%{http_code}\n" http://keycloak:8100/auth/realms/local_realm
 docker compose -f stack/docker-compose.yml exec postgres pg_isready -d postgres -U admin
 curl -sI http://localhost:8083/admin
 ```
 
-Gateway, backend, admin, public site, and Keycloak should succeed. Postgres should report that it is accepting connections. `/admin` should still return `302` to `/oauth2/authorization/sso`.
+Gateway, backend, admin, public site, and Keycloak should each print `200`. Postgres should report that it is accepting connections. `/admin` should still return `302` to `/oauth2/authorization/sso`.
 
 ## Verify gateway routes
 

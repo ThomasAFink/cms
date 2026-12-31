@@ -76,19 +76,19 @@ The local stack uses the RefArch `stack` folder for PostgreSQL, Keycloak, and th
 
 ## Local health checklist
 
-With the stack, backend, admin, and public site running, these checks prove each component is up. Unauthenticated `/admin` still redirects to Keycloak.
+With the stack, backend, admin, and public site running, these checks prove each component is up. Run them from the repository root. Unauthenticated `/admin` still redirects to Keycloak.
 
 ```bash
-curl -sf http://localhost:8083/actuator/health
-curl -sf http://localhost:8083/api/actuator/health
-curl -sf http://localhost:8083/admin/actuator/health
-curl -sf http://localhost:8083/health
-curl -sf http://keycloak:8100/auth/realms/local_realm
+curl -sS -o /dev/null -w "%{http_code}\n" http://localhost:8083/actuator/health
+curl -sS -o /dev/null -w "%{http_code}\n" http://localhost:8083/api/actuator/health
+curl -sS -o /dev/null -w "%{http_code}\n" http://localhost:8083/admin/actuator/health
+curl -sS -o /dev/null -w "%{http_code}\n" http://localhost:8083/health
+curl -sS -o /dev/null -w "%{http_code}\n" http://keycloak:8100/auth/realms/local_realm
 docker compose -f stack/docker-compose.yml exec postgres pg_isready -d postgres -U admin
 curl -sI http://localhost:8083/admin
 ```
 
-Expected results: the first five commands succeed, Postgres reports that it is accepting connections, and `/admin` returns `302` to `/oauth2/authorization/sso`.
+Expected results: the first five commands print `200`, Postgres reports that it is accepting connections, and `/admin` returns `302` to `/oauth2/authorization/sso`.
 
 ## Repository layout
 
