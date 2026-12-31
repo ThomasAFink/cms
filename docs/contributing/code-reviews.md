@@ -7,9 +7,10 @@ Pull requests on this repository use [CodeRabbit](https://www.coderabbit.ai/) fo
 - Reviews every pull request when it opens
 - Reviews again when the pull request changes
 - Uses the assertive profile, so comments stay specific
+- Requests changes while blocking findings remain, then approves once those findings are resolved and the latest commit has been reviewed
 - Leaves PMD and ESLint to the repository lint and CI jobs
 
-Comment `@coderabbitai review` on a pull request to request another review. Comment `@coderabbitai configuration` to see the resolved settings.
+`main` requires one approving review. A CodeRabbit approval counts toward that requirement. Comment `@coderabbitai review` on a pull request to request another review. Comment `@coderabbitai configuration` to see the resolved settings. Comment `@coderabbitai approve` to approve after the review threads are resolved.
 
 ## GitHub App
 
