@@ -24,8 +24,8 @@ public class UserProfile extends BaseEntity {
 
     private static final long serialVersionUID = 1L;
 
-    @Column(name = "keycloak_subject", nullable = false, unique = true, length = 64)
-    @NotNull @Size(min = 1, max = 64) private String keycloakSubject;
+    @Column(name = "keycloak_subject", nullable = false, unique = true, length = 255)
+    @NotNull @Size(min = 1, max = 255) private String keycloakSubject;
 
     @Column(nullable = false)
     @NotNull @Size(min = 1, max = 255) private String username;

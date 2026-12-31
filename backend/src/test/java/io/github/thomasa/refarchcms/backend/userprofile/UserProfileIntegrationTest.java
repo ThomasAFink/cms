@@ -68,6 +68,20 @@ class UserProfileIntegrationTest {
         assertThat(userProfileRepository.findByKeycloakSubject(role + "-subject")).isPresent();
     }
 
+    @Test
+    void givenFederatedSubjectLongerThan64_thenPersistProfile() {
+        restTestClient
+                .get()
+                .uri("/profile")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + TestSecurityConfiguration.LONG_SUBJECT_TOKEN)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(UserProfileResponseDTO.class)
+                .value(profile -> assertThat(profile.subject()).isEqualTo(TestSecurityConfiguration.LONG_SUBJECT));
+
+        assertThat(userProfileRepository.findByKeycloakSubject(TestSecurityConfiguration.LONG_SUBJECT)).isPresent();
+    }
+
     @ParameterizedTest
     @ValueSource(strings = { "admin", "editor", "author", "contributor" })
     void givenStaffRole_thenAllowStaffProfile(final String role) {
