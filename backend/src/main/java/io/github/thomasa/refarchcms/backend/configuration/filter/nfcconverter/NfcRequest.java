@@ -212,8 +212,8 @@ public class NfcRequest extends HttpServletRequestWrapper implements HttpServlet
             final JsonNode root = JSON_MAPPER.readTree(content);
             if (root instanceof ObjectNode object) {
                 object.properties().forEach(entry -> {
-                    if (!"adminPassword".equals(entry.getKey()) && entry.getValue().isTextual()) {
-                        object.put(entry.getKey(), NfcHelper.nfcConverter(entry.getValue().asText()));
+                    if (!"adminPassword".equals(entry.getKey()) && entry.getValue().isString()) {
+                        object.put(entry.getKey(), NfcHelper.nfcConverter(entry.getValue().asString()));
                     }
                 });
                 return JSON_MAPPER.writeValueAsString(object);
