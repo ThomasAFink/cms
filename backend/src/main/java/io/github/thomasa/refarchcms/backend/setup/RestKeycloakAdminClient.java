@@ -47,12 +47,19 @@ public class RestKeycloakAdminClient implements KeycloakAdminClient {
     public RestKeycloakAdminClient(final KeycloakAdminProperties properties, final RestClient.Builder restClientBuilder,
             final ClientHttpRequestFactoryBuilder<?> requestFactoryBuilder, final Environment environment,
             final SetupProvisioningStore provisioningStore) {
+        this(properties, restClientBuilder, requestFactoryBuilder, environment, provisioningStore,
+                KEYCLOAK_FETCH_TIMEOUT);
+    }
+
+    /* package */ RestKeycloakAdminClient(final KeycloakAdminProperties properties,
+            final RestClient.Builder restClientBuilder, final ClientHttpRequestFactoryBuilder<?> requestFactoryBuilder,
+            final Environment environment, final SetupProvisioningStore provisioningStore, final int timeoutSeconds) {
         this.properties = properties;
         this.restClientBuilder = restClientBuilder;
         this.requestFactory = requestFactoryBuilder.build(
                 HttpClientSettings.defaults()
-                        .withConnectTimeout(Duration.ofSeconds(KEYCLOAK_FETCH_TIMEOUT))
-                        .withReadTimeout(Duration.ofSeconds(KEYCLOAK_FETCH_TIMEOUT)));
+                        .withConnectTimeout(Duration.ofSeconds(timeoutSeconds))
+                        .withReadTimeout(Duration.ofSeconds(timeoutSeconds)));
         this.environment = environment;
         this.provisioningStore = provisioningStore;
     }

@@ -1,0 +1,54 @@
+package io.github.thomasa.refarchcms.backend.setup;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import io.github.thomasa.refarchcms.backend.TestUtils;
+import javax.sql.DataSource;
+import org.flywaydb.core.Flyway;
+import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.testcontainers.utility.DockerImageName;
+
+@Testcontainers
+class SetupProvisioningStoreTest {
+
+    @Container
+    @SuppressWarnings("unused")
+    private static final PostgreSQLContainer POSTGRE_SQL_CONTAINER = new PostgreSQLContainer(
+            DockerImageName.parse(TestUtils.getImageFromDockerCompose("postgres")));
+
+    @Test
+    void givenRolledBackSetupTransaction_thenKeepProvisioningNonce() {
+        final DataSource dataSource = dataSource();
+        Flyway.configure().dataSource(dataSource).locations("classpath:db/migration/schema").load().migrate();
+
+        final DataSourceTransactionManager transactionManager = new DataSourceTransactionManager(dataSource);
+        final SetupProvisioningStore store = new SetupProvisioningStore(dataSource, transactionManager);
+        final TransactionTemplate outer = new TransactionTemplate(transactionManager);
+
+        outer.executeWithoutResult(status -> {
+            store.nonceFor("setupadmin");
+            status.setRollbackOnly();
+        });
+
+        final JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
+        assertThat(jdbcTemplate.queryForObject(
+                "select nonce from setup_admin_provisioning where username = ?", String.class, "setupadmin"))
+                .isNotBlank();
+        assertThat(store.nonceFor("setupadmin")).isEqualTo(jdbcTemplate.queryForObject(
+                "select nonce from setup_admin_provisioning where username = ?", String.class, "setupadmin"));
+    }
+
+    private static DataSource dataSource() {
+        return new DriverManagerDataSource(
+                POSTGRE_SQL_CONTAINER.getJdbcUrl(),
+                POSTGRE_SQL_CONTAINER.getUsername(),
+                POSTGRE_SQL_CONTAINER.getPassword());
+    }
+}

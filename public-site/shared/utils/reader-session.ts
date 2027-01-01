@@ -1,9 +1,10 @@
 async function userinfoOk(
   url: string,
-  headers?: Record<string, string>,
+  headers: Record<string, string> | undefined,
+  fetchRaw: ReaderSessionFetch,
 ): Promise<boolean> {
   try {
-    const response = await $fetch.raw(url, {
+    const response = await fetchRaw(url, {
       redirect: "manual",
       headers,
     })
@@ -18,26 +19,61 @@ export interface ReaderSessionHeaders {
   authorization?: string
 }
 
+export interface ReaderSessionFetch {
+  (
+    url: string,
+    options: {
+      redirect: "manual"
+      headers?: Record<string, string>
+    },
+  ): Promise<{ status: number }>
+}
+
+export interface ReaderSessionCheck {
+  server: boolean
+  incoming?: ReaderSessionHeaders
+  fetchRaw: ReaderSessionFetch
+  apiBase: string
+  ssoUserinfoUrl: string
+}
+
 /// Confirms a reader session. Browser calls use the gateway cookie.
 /// Server calls through the gateway receive a relayed bearer token and no cookie,
 /// so the token is checked against Keycloak userinfo.
+export async function checkReaderSession(
+  options: ReaderSessionCheck,
+): Promise<boolean> {
+  if (!options.server) {
+    return userinfoOk("/api/sso/userinfo", undefined, options.fetchRaw)
+  }
+
+  const incoming = options.incoming ?? {}
+  if (incoming.authorization) {
+    return userinfoOk(
+      options.ssoUserinfoUrl,
+      { authorization: incoming.authorization },
+      options.fetchRaw,
+    )
+  }
+  if (incoming.cookie) {
+    return userinfoOk(
+      `${options.apiBase}/api/sso/userinfo`,
+      { cookie: incoming.cookie },
+      options.fetchRaw,
+    )
+  }
+  return false
+}
+
 export async function isReaderSignedIn(
   incoming: ReaderSessionHeaders = {},
 ): Promise<boolean> {
-  if (!import.meta.server) {
-    return userinfoOk("/api/sso/userinfo")
-  }
-
   const config = useRuntimeConfig()
-  if (incoming.authorization) {
-    return userinfoOk(config.ssoUserinfoUrl, {
-      authorization: incoming.authorization,
-    })
-  }
-  if (incoming.cookie) {
-    return userinfoOk(`${config.apiBase}/api/sso/userinfo`, {
-      cookie: incoming.cookie,
-    })
-  }
-  return false
+  return checkReaderSession({
+    server: import.meta.server,
+    incoming,
+    fetchRaw: (url, options) => $fetch.raw(url, options),
+    apiBase: config.apiBase,
+    ssoUserinfoUrl: config.ssoUserinfoUrl,
+  })
 }
