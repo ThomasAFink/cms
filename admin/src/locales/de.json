@@ -65,6 +65,11 @@
       "header": "Abgemeldet",
       "body": "Die Keycloak-Sitzung ist beendet. Melden Sie sich erneut an. Wenn die Anmeldung auf der Website endet, öffnen Sie die Redaktion unter /admin.",
       "login": "Zur Anmeldung"
+    },
+    "loadError": {
+      "header": "Anmeldung konnte nicht geprüft werden",
+      "body": "Die Benutzerinformationen konnten nicht geladen werden. Die Redaktion bleibt gesperrt, bis der Ladevorgang gelingt.",
+      "retry": "Erneut versuchen"
     }
   },
   "components": {},

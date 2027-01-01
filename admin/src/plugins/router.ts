@@ -23,12 +23,16 @@ const router = createRouter({
 router.beforeEach(async (to, from) => {
   const userInfoStore = useUserInfoStore();
   const snackbarStore = useSnackbarStore();
-  if (to.path === "/signed-out") {
+  if (to.path === "/signed-out" || to.path === "/load-error") {
     return true;
   }
 
   if (!userInfoStore.userInfo) {
     await userInfoStore.fetchUserInfo();
+  }
+
+  if (userInfoStore.loadState === "failed") {
+    return { path: "/load-error" };
   }
 
   if (!userInfoStore.userInfo) {
