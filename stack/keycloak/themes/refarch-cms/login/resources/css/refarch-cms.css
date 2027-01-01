@@ -23,8 +23,6 @@
   color: var(--refarch-cms-primary);
 }
 
-@media (prefers-color-scheme: dark) {
-  .pf-v5-c-login__main-header .pf-v5-c-title {
-    color: var(--refarch-cms-secondary);
-  }
+html.pf-v5-theme-dark .pf-v5-c-login__main-header .pf-v5-c-title {
+  color: var(--refarch-cms-secondary);
 }

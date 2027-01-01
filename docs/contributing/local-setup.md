@@ -103,10 +103,12 @@ curl -sI http://localhost:8083/
 curl -sI http://localhost:8083/about
 curl -sI http://localhost:8083/api/public/pages
 curl -sI http://localhost:8083/admin
+curl -sI http://localhost:8083/admin/signed-out
 ```
 
 Expected results:
 
 - `/`, `/about`, and `/api/public/pages` return `200` without a session
 - `/admin` returns `302` to `/oauth2/authorization/sso`
+- `/admin/signed-out` returns `200` without a session
 - Following that login start URL continues to the Keycloak username and password form

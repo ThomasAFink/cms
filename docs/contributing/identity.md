@@ -8,7 +8,9 @@ Open the admin at `http://localhost:8083/admin`. An unauthenticated request redi
 
 Local users are listed in [local setup](./local-setup.md). Each password matches the username.
 
-Logout uses the Keycloak end-session endpoint. Confirm logout on the Keycloak page. The signed-out screen then clears the gateway session cookie in the browser. Login starts the gateway OpenID Connect flow again. If the gateway returns to the public site after that login, open `/admin`.
+Logout uses the Keycloak end-session endpoint. The admin reads that URL and the Keycloak client ID from the build-time variables `VITE_KEYCLOAK_LOGOUT_URL` and `VITE_KEYCLOAK_CLIENT_ID`. Local defaults point at `local_realm` and client `local`. Confirm logout on the Keycloak page. The signed-out screen is a public page that does not load admin assets. It clears the gateway session cookie in the browser. Login starts the gateway OpenID Connect flow again. If the gateway returns to the public site after that login, open `/admin`.
+
+The RefArch gateway disables application logout and keeps its own session until `SPRING_SESSION_TIMEOUT`. Clearing the browser cookie ends access from that browser. A copied `SESSION` cookie can still call authenticated routes until the gateway session expires.
 
 ## Corporate identity providers
 
