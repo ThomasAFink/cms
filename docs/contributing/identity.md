@@ -8,7 +8,7 @@ Open the admin at `http://localhost:8083/admin`. An unauthenticated request redi
 
 Local users are listed in [local setup](./local-setup.md). Each password matches the username.
 
-Logout uses the Keycloak end-session endpoint. Confirm logout on the Keycloak page. The admin then shows a signed-out screen. Login starts the gateway OpenID Connect flow again. The gateway has no application logout route, so the old gateway session can still be present until that new login replaces it. If the gateway then returns to the public site, open `/admin`.
+Logout uses the Keycloak end-session endpoint. Confirm logout on the Keycloak page. The signed-out screen then clears the gateway session cookie in the browser. Login starts the gateway OpenID Connect flow again. If the gateway returns to the public site after that login, open `/admin`.
 
 ## Corporate identity providers
 

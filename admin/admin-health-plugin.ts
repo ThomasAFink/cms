@@ -16,6 +16,17 @@ export function AdminHealthPlugin(): Plugin {
         const path = rawUrl.split("?")[0] ?? "";
         if (
           (req.method === "GET" || req.method === "HEAD") &&
+          path === "/admin/signed-out"
+        ) {
+          // The RefArch gateway has no logout route. Drop the browser session
+          // cookie so leftover gateway authentication cannot keep calling /api.
+          res.setHeader(
+            "Set-Cookie",
+            "SESSION=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax"
+          );
+        }
+        if (
+          (req.method === "GET" || req.method === "HEAD") &&
           path === "/admin"
         ) {
           const query = rawUrl.includes("?")

@@ -8,9 +8,12 @@
   background: var(--refarch-cms-primary);
 }
 
-#kc-header-wrapper,
-.pf-v5-c-login__main-header .pf-v5-c-title {
+#kc-header-wrapper {
   color: var(--refarch-cms-secondary);
+}
+
+.pf-v5-c-login__main-header .pf-v5-c-title {
+  color: var(--refarch-cms-primary);
 }
 
 .pf-v5-c-button.pf-m-primary,
@@ -18,4 +21,10 @@
   background-color: var(--refarch-cms-secondary);
   border-color: var(--refarch-cms-secondary);
   color: var(--refarch-cms-primary);
+}
+
+@media (prefers-color-scheme: dark) {
+  .pf-v5-c-login__main-header .pf-v5-c-title {
+    color: var(--refarch-cms-secondary);
+  }
 }
