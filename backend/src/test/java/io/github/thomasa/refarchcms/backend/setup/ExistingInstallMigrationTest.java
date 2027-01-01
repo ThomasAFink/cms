@@ -51,6 +51,19 @@ class ExistingInstallMigrationTest {
     }
 
     @Test
+    void givenFreshInstallInterruptedAfterUserProfile_thenLeaveSetupOpen() {
+        final DataSource dataSource = dataSource();
+        final ExistingInstallMigrationStrategy strategy = new ExistingInstallMigrationStrategy(dataSource);
+
+        strategy.prepareInstallMarkers();
+        migrateTo(dataSource, "003");
+        strategy.migrate(flyway(dataSource, null));
+
+        final JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
+        assertThat(jdbcTemplate.queryForObject("select installed from site_settings", Boolean.class)).isFalse();
+    }
+
+    @Test
     void givenFreshDatabase_thenLeaveSetupOpen() {
         final DataSource dataSource = dataSource();
 
