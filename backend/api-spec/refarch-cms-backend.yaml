@@ -452,15 +452,19 @@ components:
           type: boolean
         siteTitle:
           type: string
+          nullable: true
         locale:
           type: string
+          nullable: true
         deploymentProfile:
           type: string
+          nullable: true
           enum:
           - PUBLIC
           - INTERNAL
         themeId:
           type: string
+          nullable: true
         themes:
           type: array
           items:

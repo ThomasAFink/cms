@@ -25,7 +25,7 @@ An upgrade from an existing CMS database keeps setup locked, including when `use
 
 A public install serves reader pages without login.
 
-An internal install asks for login before showing site pages. Staff admin login works in both profiles. Corporate SSO is added later in Keycloak. See [identity and login](./identity.md).
+An internal install asks for login before showing site pages, including Nuxt Content data routes such as `/__nuxt_content/**`. Staff admin login works in both profiles. Corporate SSO is added later in Keycloak. See [identity and login](./identity.md).
 
 ## Local stack
 

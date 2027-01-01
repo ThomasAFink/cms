@@ -1,13 +1,19 @@
 package io.github.thomasa.refarchcms.backend.setup;
 
+import jakarta.annotation.PostConstruct;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
+import org.springframework.boot.http.client.HttpClientSettings;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -18,9 +24,10 @@ import org.springframework.web.server.ResponseStatusException;
 /// Keycloak Admin REST client used only while first-run setup is open.
 @Component
 @Profile("!test")
-@RequiredArgsConstructor
 @Slf4j
 public class RestKeycloakAdminClient implements KeycloakAdminClient {
+
+    /* package */ static final int KEYCLOAK_FETCH_TIMEOUT = 30;
 
     private static final ParameterizedTypeReference<Map<String, Object>> MAP_TYPE = new ParameterizedTypeReference<>() {
     };
@@ -31,10 +38,28 @@ public class RestKeycloakAdminClient implements KeycloakAdminClient {
 
     private final KeycloakAdminProperties properties;
     private final RestClient.Builder restClientBuilder;
+    private final ClientHttpRequestFactory requestFactory;
+    private final Environment environment;
+
+    public RestKeycloakAdminClient(final KeycloakAdminProperties properties, final RestClient.Builder restClientBuilder,
+            final ClientHttpRequestFactoryBuilder<?> requestFactoryBuilder, final Environment environment) {
+        this.properties = properties;
+        this.restClientBuilder = restClientBuilder;
+        this.requestFactory = requestFactoryBuilder.build(
+                HttpClientSettings.defaults()
+                        .withConnectTimeout(Duration.ofSeconds(KEYCLOAK_FETCH_TIMEOUT))
+                        .withReadTimeout(Duration.ofSeconds(KEYCLOAK_FETCH_TIMEOUT)));
+        this.environment = environment;
+    }
+
+    @PostConstruct
+    /* package */ void validateKeycloakUrl() {
+        requireHttpsUnlessLocal(properties.getUrl(), environment);
+    }
 
     @Override
     public String createAdminUser(final String username, final String email, final String password) {
-        final RestClient client = restClientBuilder.build();
+        final RestClient client = client();
         final String token = adminToken(client);
         createUser(client, token, username, email);
 
@@ -62,7 +87,7 @@ public class RestKeycloakAdminClient implements KeycloakAdminClient {
 
     @Override
     public void deleteAdminUser(final String subject) {
-        final RestClient client = restClientBuilder.build();
+        final RestClient client = client();
         final String token = adminToken(client);
         try {
             client.delete()
@@ -185,5 +210,16 @@ public class RestKeycloakAdminClient implements KeycloakAdminClient {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "CMS admin role was not found");
         }
         return role;
+    }
+
+    private RestClient client() {
+        return restClientBuilder.requestFactory(requestFactory).build();
+    }
+
+    private static void requireHttpsUnlessLocal(final String url, final Environment environment) {
+        if (url.startsWith("https://") || environment.acceptsProfiles(Profiles.of("local"))) {
+            return;
+        }
+        throw new IllegalStateException("cms.setup.keycloak.url must use HTTPS outside the local profile");
     }
 }
