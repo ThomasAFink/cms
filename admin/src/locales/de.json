@@ -10,30 +10,66 @@
     "yes": "Ja",
     "no": "Nein",
     "actions": {
-      "search": "Suchen"
-    },
-    "messages": {
-      "unsavedChangesDialogTitle": "Ungespeicherte Änderungen",
-      "unsavedChangesDialogText": "Es sind ungespeicherte Änderungen vorhanden. Wollen Sie die Seite verlassen?"
+      "search": "Suchen",
+      "logout": "Abmelden"
     }
   },
   "views": {
-    "index": {
-      "navText": "Willkommen",
-      "header": "Willkommen beim @:app.name.full von it{'@'}M",
-      "hasCmsRoleText": "CMS-Rolle vorhanden",
-      "hasNoCmsRoleText": "CMS-Rolle fehlt",
+    "dashboard": {
+      "navText": "Dashboard",
+      "header": "Dashboard",
+      "intro": "Willkommen beim @:app.name.full von it{'@'}M",
       "apiGatewayStatus": "Das API-Gateway ist:",
       "backendStatus": "Das Backend ist:"
     },
-    "getStarted": {
-      "navText": "Get Started",
-      "header": "Get Started",
-      "docsText": "Dokumentation für die RefArch ist hier zu finden:",
-      "docsLinks": {
-        "templates": "Dokumentation RefArch-Templates",
-        "main": "Dokumentation RefArch"
-      }
+    "pages": {
+      "navText": "Seiten",
+      "header": "Seiten"
+    },
+    "posts": {
+      "navText": "Beiträge",
+      "header": "Beiträge"
+    },
+    "media": {
+      "navText": "Medien",
+      "header": "Medien"
+    },
+    "comments": {
+      "navText": "Kommentare",
+      "header": "Kommentare"
+    },
+    "insights": {
+      "navText": "Insights",
+      "header": "Insights"
+    },
+    "appearance": {
+      "navText": "Design",
+      "header": "Design"
+    },
+    "users": {
+      "navText": "Benutzer",
+      "header": "Benutzer"
+    },
+    "settings": {
+      "navText": "Einstellungen",
+      "header": "Einstellungen"
+    },
+    "section": {
+      "placeholder": "Dieser Bereich folgt in einem späteren Schritt."
+    },
+    "noAccess": {
+      "header": "Kein Zugriff auf die Redaktion",
+      "body": "Mit der Leserrolle können redaktionelle Bereiche nicht geöffnet werden."
+    },
+    "signedOut": {
+      "header": "Abgemeldet",
+      "body": "Die Keycloak-Sitzung ist beendet. Melden Sie sich erneut an. Wenn die Anmeldung auf der Website endet, öffnen Sie die Redaktion unter /admin.",
+      "login": "Zur Anmeldung"
+    },
+    "loadError": {
+      "header": "Anmeldung konnte nicht geprüft werden",
+      "body": "Die Benutzerinformationen konnten nicht geladen werden. Die Redaktion bleibt gesperrt, bis der Ladevorgang gelingt.",
+      "retry": "Erneut versuchen"
     }
   },
   "components": {},

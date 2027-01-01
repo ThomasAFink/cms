@@ -2,29 +2,21 @@
   <v-container class="fill-height">
     <v-row class="text-center">
       <v-col cols="12">
-        <v-img
-          class="my-3"
-          height="200"
-          src="@/assets/logo.png"
-        />
-        <p v-if="hasCmsRole">
-          {{ t("views.index.hasCmsRoleText") }}
-        </p>
-        <p v-else>
-          {{ t("views.index.hasNoCmsRoleText") }}
+        <h1 class="text-display-medium font-weight-bold mb-3">
+          {{ t("views.dashboard.header") }}
+        </h1>
+        <p>
+          {{ t("views.dashboard.intro") }}
         </p>
       </v-col>
 
       <v-col class="mb-4">
-        <h1 class="text-display-medium font-weight-bold mb-3">
-          {{ t("views.index.header") }}
-        </h1>
         <p>
-          {{ t("views.index.apiGatewayStatus") }}
+          {{ t("views.dashboard.apiGatewayStatus") }}
           <span :class="statusColor(apiGwStatus)">{{ apiGwStatus }}</span>
         </p>
         <p>
-          {{ t("views.index.backendStatus") }}
+          {{ t("views.dashboard.backendStatus") }}
           <span :class="statusColor(backendStatus)">{{ backendStatus }}</span>
         </p>
       </v-col>
@@ -41,14 +33,17 @@ import { useI18n } from "vue-i18n";
 import { ApiFactory } from "@/apis/ApiFactory";
 import { ActuatorApi } from "@/apis/generated/refarch-backend";
 import { checkHealth } from "@/apis/healthstate-client";
-import useHasAnyRole from "@/composables/useHasAnyRole";
 import { STATUS_INDICATORS } from "@/constants";
 import { useSnackbarStore } from "@/stores/snackbar";
-import { CMS_ROLES } from "@/types/Role";
+import { STAFF_ROLES } from "@/types/Role";
 
 const { t } = useI18n();
 
-const hasCmsRole = useHasAnyRole([...CMS_ROLES]);
+definePage({
+  meta: {
+    hasAnyRole: [...STAFF_ROLES],
+  },
+});
 
 const snackbarStore = useSnackbarStore();
 const apiGwStatus = ref("DOWN");

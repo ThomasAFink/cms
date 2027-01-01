@@ -27,6 +27,7 @@ Read in this order:
 11. [Roadmap](docs/roadmap.md)
 12. [Implementation order](docs/implementation-order.md)
 13. [Local setup](docs/contributing/local-setup.md)
+14. [Identity and login](docs/contributing/identity.md)
 
 ## Architecture at a glance
 
@@ -107,7 +108,7 @@ docs/             VitePress handbook, ADRs, and contributing guides
 
 The detailed sequence is in [implementation order](docs/implementation-order.md).
 
-1. Finish foundation gaps: gateway routes, CMS roles, staff shell
+1. Finish remaining foundation gaps: Renovate, CodeQL, Trivy, and related repository hygiene
 2. Complete first-run setup: initial admin, starter theme, public or internal profile
 3. Publish a page from the admin and open it on a phone
 4. Add posts, media, comments, dashboard, settings, and roles

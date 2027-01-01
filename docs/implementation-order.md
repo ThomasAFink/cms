@@ -27,9 +27,8 @@ Work top to bottom. Later items depend on earlier ones.
 
 ### 1. Finish the foundation
 
-1. Keep Keycloak username and password login, and turn the admin into the CMS staff shell ([#18](https://github.com/ThomasAFink/cms/issues/18), [#7](https://github.com/ThomasAFink/cms/issues/7))
-2. Add remaining security and repo hygiene: Renovate, CodeQL, Trivy, dependency review, actionlint, rulesets ([#23](https://github.com/ThomasAFink/cms/issues/23), [#26](https://github.com/ThomasAFink/cms/issues/26))
-3. Publish the CMS OpenAPI contract ([#29](https://github.com/ThomasAFink/cms/issues/29))
+1. Add remaining security and repo hygiene: Renovate, CodeQL, Trivy, dependency review, actionlint, rulesets ([#23](https://github.com/ThomasAFink/cms/issues/23), [#26](https://github.com/ThomasAFink/cms/issues/26))
+2. Publish the CMS OpenAPI contract ([#29](https://github.com/ThomasAFink/cms/issues/29))
 
 Do not start pages, posts, or the setup wizard before gateway routes and CMS roles exist. Those features need `/admin`, public `/`, and real roles.
 
@@ -110,7 +109,9 @@ These issues are done even if they are still open:
 - [#3](https://github.com/ThomasAFink/cms/issues/3) gateway routes for `/`, `/admin`, and `/api`
 - [#6](https://github.com/ThomasAFink/cms/issues/6) health checks through the gateway
 - [#5](https://github.com/ThomasAFink/cms/issues/5) CMS Keycloak roles and local user profiles
+- [#18](https://github.com/ThomasAFink/cms/issues/18) Keycloak username and password login
+- [#7](https://github.com/ThomasAFink/cms/issues/7) staff login and admin shell
 
 ## Next issue to implement
 
-Start with [#18](https://github.com/ThomasAFink/cms/issues/18) and [#7](https://github.com/ThomasAFink/cms/issues/7): keep Keycloak username and password login, and turn the admin into the CMS staff shell. Gateway routes, health checks, and CMS roles are in place.
+Start with [#23](https://github.com/ThomasAFink/cms/issues/23) and [#26](https://github.com/ThomasAFink/cms/issues/26): Renovate, CodeQL, Trivy, dependency review, actionlint, and rulesets. Gateway routes, health checks, CMS roles, Keycloak password login, and the staff admin shell are in place.

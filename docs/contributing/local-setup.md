@@ -71,7 +71,10 @@ npm run dev
 
 Open the public site at `http://localhost:8083`.
 Open the admin through the gateway at `http://localhost:8083/admin`.
-Unauthenticated `/admin` requests redirect to Keycloak.
+Unauthenticated `/admin` requests redirect to the Keycloak username and password form.
+A successful staff login returns to the admin dashboard. A `reader` login cannot open editorial screens. Use Abmelden in the admin to end the Keycloak session. After logout the admin shows a signed-out screen. A new login starts from that screen.
+
+Corporate installs can later add LDAP, Active Directory, or Entra ID in Keycloak. See [identity and login](./identity.md).
 
 ## Verify local health
 
@@ -100,10 +103,12 @@ curl -sI http://localhost:8083/
 curl -sI http://localhost:8083/about
 curl -sI http://localhost:8083/api/public/pages
 curl -sI http://localhost:8083/admin
+curl -sI http://localhost:8083/admin/signed-out
 ```
 
 Expected results:
 
 - `/`, `/about`, and `/api/public/pages` return `200` without a session
 - `/admin` returns `302` to `/oauth2/authorization/sso`
-- Following that login start URL continues to the Keycloak sign-in page
+- `/admin/signed-out` returns `200` without a session
+- Following that login start URL continues to the Keycloak username and password form
