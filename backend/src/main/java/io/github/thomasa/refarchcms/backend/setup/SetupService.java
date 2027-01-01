@@ -9,13 +9,17 @@ import io.github.thomasa.refarchcms.backend.userprofile.UserProfileRepository;
 import java.time.Instant;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class SetupService {
 
     /* package */ static final UUID SETTINGS_ID = UUID.fromString("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee");
@@ -42,20 +46,50 @@ public class SetupService {
 
         final String subject = keycloakAdminClient.createAdminUser(
                 request.adminUsername(), request.adminEmail(), request.adminPassword());
-        final UserProfile profile = userProfileRepository.findByKeycloakSubject(subject).orElseGet(UserProfile::new);
-        profile.setKeycloakSubject(subject);
-        profile.setUsername(request.adminUsername());
-        profile.setEmail(request.adminEmail());
-        profile.setDisplayName(request.adminUsername());
-        userProfileRepository.save(profile);
+        registerRollbackCleanup(subject);
+        try {
+            final UserProfile profile = userProfileRepository.findByKeycloakSubject(subject).orElseGet(UserProfile::new);
+            profile.setKeycloakSubject(subject);
+            profile.setUsername(request.adminUsername());
+            profile.setEmail(request.adminEmail());
+            profile.setDisplayName(request.adminUsername());
+            userProfileRepository.save(profile);
 
-        settings.setInstalled(true);
-        settings.setSiteTitle(request.siteTitle());
-        settings.setLocale(request.locale());
-        settings.setDeploymentProfile(request.deploymentProfile());
-        settings.setThemeId(request.themeId());
-        settings.setInstalledAt(Instant.now());
-        return toStatus(siteSettingsRepository.save(settings));
+            settings.setInstalled(true);
+            settings.setSiteTitle(request.siteTitle());
+            settings.setLocale(request.locale());
+            settings.setDeploymentProfile(request.deploymentProfile());
+            settings.setThemeId(request.themeId());
+            settings.setInstalledAt(Instant.now());
+            return toStatus(siteSettingsRepository.save(settings));
+        } catch (final RuntimeException exception) {
+            if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+                deleteCreatedAdmin(subject);
+            }
+            throw exception;
+        }
+    }
+
+    private void registerRollbackCleanup(final String subject) {
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            return;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(final int status) {
+                if (status != STATUS_COMMITTED) {
+                    deleteCreatedAdmin(subject);
+                }
+            }
+        });
+    }
+
+    private void deleteCreatedAdmin(final String subject) {
+        try {
+            keycloakAdminClient.deleteAdminUser(subject);
+        } catch (final RuntimeException exception) {
+            log.warn("Could not delete the incomplete Keycloak setup user {}.", subject, exception);
+        }
     }
 
     private SiteSettings requireSettings() {

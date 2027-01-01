@@ -7,4 +7,7 @@ public interface KeycloakAdminClient {
     ///
     /// @return the Keycloak subject of the created user
     String createAdminUser(String username, String email, String password);
+
+    /// Deletes a Keycloak user created by a failed first-run attempt.
+    void deleteAdminUser(String subject);
 }

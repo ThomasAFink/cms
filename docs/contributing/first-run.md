@@ -19,6 +19,8 @@ On submit, `POST /api/public/setup` creates the Keycloak user, sets the password
 
 The installer uses the local Keycloak bootstrap admin only while setup is open. Those credentials stay in backend configuration under `cms.setup.keycloak`.
 
+An upgrade from an existing CMS database keeps setup locked, including when `user_profile` has no rows. A new empty database still opens the wizard.
+
 ## Public and internal profiles
 
 A public install serves reader pages without login.

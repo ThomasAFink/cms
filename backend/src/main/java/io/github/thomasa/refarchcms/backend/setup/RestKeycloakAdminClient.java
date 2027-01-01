@@ -60,17 +60,31 @@ public class RestKeycloakAdminClient implements KeycloakAdminClient {
         }
     }
 
+    @Override
+    public void deleteAdminUser(final String subject) {
+        final RestClient client = restClientBuilder.build();
+        final String token = adminToken(client);
+        try {
+            client.delete()
+                    .uri(properties.getUrl() + "/auth/admin/realms/{realm}/users/{id}",
+                            properties.getRealm(), subject)
+                    .header(AUTHORIZATION, BEARER + token)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (final RestClientResponseException exception) {
+            if (exception.getStatusCode().value() != HttpStatus.NOT_FOUND.value()) {
+                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Could not delete the incomplete Keycloak admin",
+                        exception);
+            }
+        }
+    }
+
     /// Removes a user this setup call created so a later retry can reuse the username.
     private void deleteCreatedUser(final RestClient client, final String token, final String username,
             final String knownUserId) {
         try {
             final String userId = knownUserId != null ? knownUserId : findUserId(client, token, username);
-            client.delete()
-                    .uri(properties.getUrl() + "/auth/admin/realms/{realm}/users/{id}",
-                            properties.getRealm(), userId)
-                    .header(AUTHORIZATION, BEARER + token)
-                    .retrieve()
-                    .toBodilessEntity();
+            deleteAdminUser(userId);
         } catch (final RuntimeException deleteException) {
             log.warn("Could not delete the incomplete Keycloak setup user {}.", username, deleteException);
         }
