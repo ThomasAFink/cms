@@ -19,6 +19,10 @@
           {{ t("views.dashboard.backendStatus") }}
           <span :class="statusColor(backendStatus)">{{ backendStatus }}</span>
         </p>
+        <p v-if="staffDisplayName">
+          {{ t("views.dashboard.signedInAs") }}
+          {{ staffDisplayName }}
+        </p>
       </v-col>
     </v-row>
   </v-container>
@@ -31,7 +35,10 @@ import { onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { ApiFactory } from "@/apis/ApiFactory";
-import { ActuatorApi } from "@/apis/generated/refarch-backend";
+import {
+  ActuatorApi,
+  UserProfileControllerApi,
+} from "@/apis/generated/refarch-cms-backend";
 import { checkHealth } from "@/apis/healthstate-client";
 import { STATUS_INDICATORS } from "@/constants";
 import { useSnackbarStore } from "@/stores/snackbar";
@@ -48,6 +55,7 @@ definePage({
 const snackbarStore = useSnackbarStore();
 const apiGwStatus = ref("DOWN");
 const backendStatus = ref("DOWN");
+const staffDisplayName = ref("");
 
 onMounted(async () => {
   try {
@@ -64,6 +72,19 @@ onMounted(async () => {
   try {
     const content = await ApiFactory.getInstance(ActuatorApi).health();
     backendStatus.value = (content as HealthState).status;
+  } catch (error) {
+    const err = error as Error;
+    snackbarStore.push({
+      text: err.message,
+      color: STATUS_INDICATORS.ERROR,
+    });
+  }
+
+  try {
+    const profile = await ApiFactory.getInstance(
+      UserProfileControllerApi
+    ).getCurrentStaffProfile();
+    staffDisplayName.value = profile.displayName || profile.username || "";
   } catch (error) {
     const err = error as Error;
     snackbarStore.push({

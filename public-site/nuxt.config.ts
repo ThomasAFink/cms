@@ -20,6 +20,9 @@ export default defineNuxtConfig({
     },
   },
   css: ["~/assets/css/main.css"],
+  runtimeConfig: {
+    apiBase: "http://localhost:8083",
+  },
   devServer: {
     host: "0.0.0.0",
     port: 3000,

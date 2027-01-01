@@ -1,0 +1,31 @@
+# OpenAPI contract
+
+The CMS backend publishes one OpenAPI document. Admin and the public site call the endpoints in that document.
+
+## Swagger UI
+
+Local profile only. Production keeps Swagger UI and `/v3/api-docs` disabled.
+
+With the backend running on the local profile:
+
+- Backend Swagger UI: `http://localhost:8086/swagger-ui/index.html`
+- OpenAPI YAML: `http://localhost:8086/v3/api-docs.yaml`
+
+The live document lists CMS paths such as `/profile`, `/profile/staff`, and `/public/pages`. Through the gateway, readers call `/api/public/pages`. Staff call `/api/profile` and `/api/profile/staff`.
+
+## Spec in version control
+
+The committed spec is `backend/api-spec/refarch-cms-backend.yaml`.
+
+Regenerate it while the local backend is running:
+
+```bash
+cd backend
+mvn springdoc-openapi:generate
+```
+
+## Typed clients
+
+Admin generates a typescript-fetch client from the committed spec during `npm run pre-build`, `npm run lint`, and `npm run build`. The dashboard calls the generated actuator health and staff profile operations.
+
+The public site uses a hand-written typed client for `GET /api/public/pages`. The homepage requests that documented public endpoint and shows the returned page list.

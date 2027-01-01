@@ -20,7 +20,8 @@
       "header": "Dashboard",
       "intro": "Willkommen beim @:app.name.full von it{'@'}M",
       "apiGatewayStatus": "Das API-Gateway ist:",
-      "backendStatus": "Das Backend ist:"
+      "backendStatus": "Das Backend ist:",
+      "signedInAs": "Angemeldet als:"
     },
     "pages": {
       "navText": "Seiten",

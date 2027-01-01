@@ -27,9 +27,9 @@ Work top to bottom. Later items depend on earlier ones.
 
 ### 1. Finish the foundation
 
-1. Publish the CMS OpenAPI contract ([#29](https://github.com/ThomasAFink/cms/issues/29))
+Gateway routes, CMS roles, staff login, repository hygiene, and the OpenAPI contract are in place.
 
-Do not start pages, posts, or the setup wizard before gateway routes and CMS roles exist. Those features need `/admin`, public `/`, and real roles.
+Do not start pages, posts, or the setup wizard before the CMS API contract exists. Those features need `/admin`, public `/`, real roles, and documented endpoints.
 
 ### 2. First-run and staff home
 
@@ -112,7 +112,8 @@ These issues are done even if they are still open:
 - [#7](https://github.com/ThomasAFink/cms/issues/7) staff login and admin shell
 - [#23](https://github.com/ThomasAFink/cms/issues/23) Renovate, CodeQL, Trivy, dependency review, and actionlint
 - [#26](https://github.com/ThomasAFink/cms/issues/26) ruleset and required status checks
+- [#29](https://github.com/ThomasAFink/cms/issues/29) CMS OpenAPI contract
 
 ## Next issue to implement
 
-Start with [#29](https://github.com/ThomasAFink/cms/issues/29): publish the CMS OpenAPI contract. Gateway routes, health checks, CMS roles, Keycloak password login, the staff admin shell, and repository hygiene are in place.
+Start with first-run setup ([#19](https://github.com/ThomasAFink/cms/issues/19), [#20](https://github.com/ThomasAFink/cms/issues/20)). Gateway routes, health checks, CMS roles, Keycloak password login, the staff admin shell, repository hygiene, and the CMS OpenAPI contract are in place.
