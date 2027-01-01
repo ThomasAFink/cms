@@ -7,8 +7,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public record SetupRequestDTO(
-        @NotBlank @Size(max = 255) String siteTitle,
-        @NotBlank @Size(max = 16) String locale,
+        @NotBlank @Size(min = 1, max = 255) String siteTitle,
+        @NotBlank @Size(min = 1, max = 16) String locale,
         @NotNull DeploymentProfile deploymentProfile,
         @NotBlank @Size(min = 3, max = 255) String adminUsername,
         @NotBlank @Email @Size(max = 255) String adminEmail,

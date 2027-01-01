@@ -116,7 +116,8 @@ curl -sI http://localhost:8083/admin/signed-out
 Expected results:
 
 - `/`, `/about`, and `/api/public/pages` return `200` without a session
-- `/setup` and `/api/public/setup` return `200` without a session
+- `/setup` returns `302` to `/` while local testdata marks the CMS installed
+- `/api/public/setup` returns `200` without a session
 - `/admin` returns `302` to `/oauth2/authorization/sso`
 - `/admin/signed-out` returns `200` without a session
 - Following that login start URL continues to the Keycloak username and password form

@@ -41,6 +41,9 @@ class SetupIntegrationTest {
     @Autowired
     private UserProfileRepository userProfileRepository;
 
+    @Autowired
+    private RecordingKeycloakAdminClient keycloakAdminClient;
+
     @Container
     @ServiceConnection
     @SuppressWarnings("unused")
@@ -49,6 +52,7 @@ class SetupIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        keycloakAdminClient.reset();
         userProfileRepository.deleteAll();
         siteSettingsRepository.findById(SetupService.SETTINGS_ID).ifPresent(settings -> {
             settings.setInstalled(false);
@@ -73,6 +77,8 @@ class SetupIntegrationTest {
                     assertThat(status.installed()).isFalse();
                     assertThat(status.themes()).extracting(theme -> theme.id()).containsExactly("starter", "journal");
                 });
+
+        assertThat(keycloakAdminClient.calls()).isEmpty();
     }
 
     @Test
@@ -97,6 +103,8 @@ class SetupIntegrationTest {
                 });
 
         assertThat(userProfileRepository.findByKeycloakSubject("setupadmin-setup-subject")).isPresent();
+        assertThat(keycloakAdminClient.calls()).containsExactly(
+                new RecordingKeycloakAdminClient.Call("setupadmin", "setupadmin@local.cms", "setup-pass"));
 
         restTestClient
                 .post()
@@ -105,6 +113,8 @@ class SetupIntegrationTest {
                 .body(request)
                 .exchange()
                 .expectStatus().isEqualTo(409);
+
+        assertThat(keycloakAdminClient.calls()).hasSize(1);
     }
 
     @Test
@@ -128,5 +138,7 @@ class SetupIntegrationTest {
                 .expectStatus().isOk()
                 .expectBody(SetupStatusResponseDTO.class)
                 .value(status -> assertThat(status.installed()).isFalse());
+
+        assertThat(keycloakAdminClient.calls()).isEmpty();
     }
 }

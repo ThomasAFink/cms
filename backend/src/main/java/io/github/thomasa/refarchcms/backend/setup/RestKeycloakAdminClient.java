@@ -66,9 +66,10 @@ public class RestKeycloakAdminClient implements KeycloakAdminClient {
                     .retrieve()
                     .toBodilessEntity();
         } catch (final RestClientResponseException exception) {
-            if (exception.getStatusCode().value() != HttpStatus.CONFLICT.value()) {
-                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Could not create the Keycloak admin", exception);
+            if (exception.getStatusCode().value() == HttpStatus.CONFLICT.value()) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Keycloak user already exists", exception);
             }
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Could not create the Keycloak admin", exception);
         }
     }
 

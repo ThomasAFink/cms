@@ -10,6 +10,7 @@ import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.StringReader;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
@@ -19,12 +20,17 @@ import java.util.Enumeration;
 import java.util.List;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /// Wrapper for [HttpServletRequest] that performs NFC conversion.
 ///
 /// @see java.text.Normalizer
 @Slf4j
 public class NfcRequest extends HttpServletRequestWrapper implements HttpServletRequest {
+
+    private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
 
     private Map<String, String[]> params;
 
@@ -153,6 +159,9 @@ public class NfcRequest extends HttpServletRequestWrapper implements HttpServlet
     @Override
     public BufferedReader getReader() throws IOException {
         log.debug("getReader()");
+        if (isSetupRequest()) {
+            return new BufferedReader(new StringReader(normalizeSetupBody(readOriginalBody())));
+        }
         return new BufferedReader(new NfcReader(getOriginalRequest().getReader()));
     }
 
@@ -176,17 +185,43 @@ public class NfcRequest extends HttpServletRequestWrapper implements HttpServlet
     @Override
     public ServletInputStream getInputStream() throws IOException {
 
-        final String encoding = getOriginalRequest().getCharacterEncoding();
-        final Charset charset = encoding == null ? StandardCharsets.UTF_8 : Charset.forName(encoding);
-
-        final String content;
-        try (InputStream is = getOriginalRequest().getInputStream()) {
-            content = new String(is.readAllBytes(), charset);
-        }
+        final String content = readOriginalBody();
 
         log.debug("Converting InputStream data to NFC.");
-        final String nfcConvertedContent = NfcHelper.nfcConverter(content);
+        final String nfcConvertedContent = isSetupRequest() ? normalizeSetupBody(content) : NfcHelper.nfcConverter(content);
         return new NfcServletInputStream(new ByteArrayInputStream(nfcConvertedContent.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    private String readOriginalBody() throws IOException {
+        final String encoding = getOriginalRequest().getCharacterEncoding();
+        final Charset charset = encoding == null ? StandardCharsets.UTF_8 : Charset.forName(encoding);
+        try (InputStream is = getOriginalRequest().getInputStream()) {
+            return new String(is.readAllBytes(), charset);
+        }
+    }
+
+    private boolean isSetupRequest() {
+        final String uri = getOriginalRequest().getRequestURI();
+        return uri != null && (uri.endsWith("/public/setup") || uri.endsWith("/api/public/setup"));
+    }
+
+    /// NFC-normalizes setup JSON fields except `adminPassword`, which must keep the submitted
+    /// code points.
+    private String normalizeSetupBody(final String content) {
+        try {
+            final JsonNode root = JSON_MAPPER.readTree(content);
+            if (root instanceof ObjectNode object) {
+                object.properties().forEach(entry -> {
+                    if (!"adminPassword".equals(entry.getKey()) && entry.getValue().isTextual()) {
+                        object.put(entry.getKey(), NfcHelper.nfcConverter(entry.getValue().asText()));
+                    }
+                });
+                return JSON_MAPPER.writeValueAsString(object);
+            }
+        } catch (final RuntimeException exception) {
+            log.debug("Could not normalize the setup body field by field.");
+        }
+        return content;
     }
 
     private HttpServletRequest getOriginalRequest() {

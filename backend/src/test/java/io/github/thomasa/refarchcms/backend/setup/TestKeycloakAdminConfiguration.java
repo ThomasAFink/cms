@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Profile;
 public class TestKeycloakAdminConfiguration {
 
     @Bean
-    KeycloakAdminClient keycloakAdminClient() {
-        return (username, email, password) -> username + "-setup-subject";
+    RecordingKeycloakAdminClient keycloakAdminClient() {
+        return new RecordingKeycloakAdminClient();
     }
 }

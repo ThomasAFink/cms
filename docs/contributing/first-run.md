@@ -44,4 +44,15 @@ where id = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
 
 Open `http://localhost:8083/setup`. Use a new admin username. The local `admin` user already exists in Keycloak.
 
-Restarting the local backend reapplies testdata and marks the CMS installed again.
+Restarting the local backend does not rerun `R__Testdata.sql` unless that script changed. Restore the installed local settings with:
+
+```sql
+update site_settings
+set installed = true,
+    site_title = 'RefArch CMS',
+    locale = 'en',
+    deployment_profile = 'PUBLIC',
+    theme_id = 'starter',
+    installed_at = current_timestamp
+where id = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
+```

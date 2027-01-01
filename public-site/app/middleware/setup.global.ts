@@ -3,7 +3,11 @@ import { getSetupStatus } from "../apis/setup-client"
 export default defineNuxtRouteMiddleware(async (to) => {
   const status = await getSetupStatus().catch(() => null)
   if (!status) {
-    return
+    throw createError({
+      statusCode: 503,
+      statusMessage: "Setup status unavailable",
+      fatal: true,
+    })
   }
 
   if (!status.installed && to.path !== "/setup") {

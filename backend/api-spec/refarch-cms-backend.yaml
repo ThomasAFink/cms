@@ -418,11 +418,11 @@ components:
       properties:
         siteTitle:
           maxLength: 255
-          minLength: 0
+          minLength: 1
           type: string
         locale:
           maxLength: 16
-          minLength: 0
+          minLength: 1
           type: string
         deploymentProfile:
           type: string

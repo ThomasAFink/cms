@@ -43,4 +43,9 @@ public class SiteSettings extends BaseEntity {
 
     @Column(name = "installed_at")
     private Instant installedAt;
+
+    @Override
+    public boolean canEqual(final Object other) {
+        return other instanceof SiteSettings;
+    }
 }

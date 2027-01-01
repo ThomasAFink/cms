@@ -21,6 +21,7 @@ async function submit() {
   errorMessage.value = ""
   try {
     await completeSetup(form)
+    await refreshNuxtData("setup-status")
     await navigateTo("/")
   } catch {
     errorMessage.value =
