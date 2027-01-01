@@ -34,6 +34,23 @@ class ExistingInstallMigrationTest {
     }
 
     @Test
+    void givenInterruptedUpgradeAfterFlyway_thenLockSetupOnRestart() {
+        final DataSource dataSource = dataSource();
+        migrateTo(dataSource, "003");
+        final ExistingInstallMigrationStrategy strategy = new ExistingInstallMigrationStrategy(dataSource);
+
+        strategy.rememberExistingInstall();
+        flyway(dataSource, null).migrate();
+
+        final JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
+        assertThat(jdbcTemplate.queryForObject("select installed from site_settings", Boolean.class)).isFalse();
+
+        strategy.migrate(flyway(dataSource, null));
+
+        assertThat(jdbcTemplate.queryForObject("select installed from site_settings", Boolean.class)).isTrue();
+    }
+
+    @Test
     void givenFreshDatabase_thenLeaveSetupOpen() {
         final DataSource dataSource = dataSource();
 

@@ -8,6 +8,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 /// Locks first-run setup when this process upgrades a CMS database that already had local profiles.
 public class ExistingInstallMigrationStrategy implements FlywayMigrationStrategy {
 
+    /* package */ static final String LOCK_TABLE = "existing_install_lock";
+
     private static final String TABLE_EXISTS = """
             select exists (
                 select 1
@@ -15,6 +17,18 @@ public class ExistingInstallMigrationStrategy implements FlywayMigrationStrategy
                 where table_schema = current_schema()
                   and table_name = ?
             )
+            """;
+
+    private static final String CREATE_LOCK_TABLE = """
+            create table if not exists existing_install_lock (
+                locked boolean primary key
+            )
+            """;
+
+    private static final String RECORD_LOCK = """
+            insert into existing_install_lock (locked)
+            values (true)
+            on conflict do nothing
             """;
 
     private static final String MARK_INSTALLED = """
@@ -37,10 +51,19 @@ public class ExistingInstallMigrationStrategy implements FlywayMigrationStrategy
 
     @Override
     public void migrate(final Flyway flyway) {
-        final boolean existingCms = tableExists("user_profile") && !tableExists("site_settings");
+        rememberExistingInstall();
         flyway.migrate();
-        if (existingCms) {
+        if (tableExists(LOCK_TABLE)) {
             jdbcTemplate.update(MARK_INSTALLED);
+        }
+    }
+
+    /// Records the upgrade before Flyway so a restart still locks setup if the process
+    /// stops mid-upgrade.
+    /* package */ void rememberExistingInstall() {
+        if (tableExists("user_profile") && !tableExists("site_settings")) {
+            jdbcTemplate.execute(CREATE_LOCK_TABLE);
+            jdbcTemplate.update(RECORD_LOCK);
         }
     }
 
