@@ -108,11 +108,10 @@ docs/             VitePress handbook, ADRs, and contributing guides
 
 The detailed sequence is in [implementation order](docs/implementation-order.md).
 
-1. Finish remaining foundation gaps: Renovate, CodeQL, Trivy, and related repository hygiene
-2. Complete first-run setup: initial admin, starter theme, public or internal profile
-3. Publish a page from the admin and open it on a phone
-4. Add posts, media, comments, dashboard, settings, and roles
-5. Add themes, plugins, translation, insights, and share controls
+1. Complete first-run setup: initial admin, starter theme, public or internal profile
+2. Publish a page from the admin and open it on a phone
+3. Add posts, media, comments, dashboard, settings, and roles
+4. Add themes, plugins, translation, insights, and share controls
 
 WordPress feature parity is a long-term product goal. The first shippable slice is: finish setup, log in with username and password, create a page, publish it, read it on mobile.
 

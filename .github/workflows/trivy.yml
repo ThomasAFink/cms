@@ -1,0 +1,19 @@
+# Workflow for running security scan using Trivy
+name: trivy
+
+on:
+  pull_request:
+  schedule:
+    - cron: "0 3 * * *" # Daily at 03:00 UTC
+
+jobs:
+  # Full scan on pull requests and on the daily schedule so the required
+  # check name stays stable. RefArch partial package scans skip jobs when a
+  # module did not change, which would leave a required check pending.
+  trivy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: it-at-m/lhm_actions/action-templates/actions/action-trivy@9bde6576151908ace5f517ca623fea3b98600cb7 # v1.6.5
