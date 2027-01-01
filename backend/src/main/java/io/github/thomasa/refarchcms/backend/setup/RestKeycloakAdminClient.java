@@ -3,6 +3,7 @@ package io.github.thomasa.refarchcms.backend.setup;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
@@ -18,6 +19,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Component
 @Profile("!test")
 @RequiredArgsConstructor
+@Slf4j
 public class RestKeycloakAdminClient implements KeycloakAdminClient {
 
     private static final ParameterizedTypeReference<Map<String, Object>> MAP_TYPE = new ParameterizedTypeReference<>() {
@@ -36,20 +38,42 @@ public class RestKeycloakAdminClient implements KeycloakAdminClient {
         final String token = adminToken(client);
         createUser(client, token, username, email);
 
-        final String userId = findUserId(client, token, username);
-        client.put()
-                .uri(properties.getUrl() + "/auth/admin/realms/{realm}/users/{id}/reset-password",
-                        properties.getRealm(), userId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .header(AUTHORIZATION, BEARER + token)
-                .body(Map.of("type", "password", "value", password, "temporary", false))
-                .retrieve()
-                .toBodilessEntity();
+        String userId = null;
+        try {
+            userId = findUserId(client, token, username);
+            client.put()
+                    .uri(properties.getUrl() + "/auth/admin/realms/{realm}/users/{id}/reset-password",
+                            properties.getRealm(), userId)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .header(AUTHORIZATION, BEARER + token)
+                    .body(Map.of("type", "password", "value", password, "temporary", false))
+                    .retrieve()
+                    .toBodilessEntity();
 
-        final String clientUuid = findClientUuid(client, token);
-        final Map<String, Object> adminRole = findAdminRole(client, token, clientUuid);
-        assignAdminRole(client, token, userId, clientUuid, adminRole);
-        return userId;
+            final String clientUuid = findClientUuid(client, token);
+            final Map<String, Object> adminRole = findAdminRole(client, token, clientUuid);
+            assignAdminRole(client, token, userId, clientUuid, adminRole);
+            return userId;
+        } catch (final RuntimeException exception) {
+            deleteCreatedUser(client, token, username, userId);
+            throw exception;
+        }
+    }
+
+    /// Removes a user this setup call created so a later retry can reuse the username.
+    private void deleteCreatedUser(final RestClient client, final String token, final String username,
+            final String knownUserId) {
+        try {
+            final String userId = knownUserId != null ? knownUserId : findUserId(client, token, username);
+            client.delete()
+                    .uri(properties.getUrl() + "/auth/admin/realms/{realm}/users/{id}",
+                            properties.getRealm(), userId)
+                    .header(AUTHORIZATION, BEARER + token)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (final RuntimeException deleteException) {
+            log.warn("Could not delete the incomplete Keycloak setup user {}.", username, deleteException);
+        }
     }
 
     private void createUser(final RestClient client, final String token, final String username, final String email) {
