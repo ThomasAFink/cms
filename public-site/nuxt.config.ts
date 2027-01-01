@@ -22,6 +22,8 @@ export default defineNuxtConfig({
   css: ["~/assets/css/main.css"],
   runtimeConfig: {
     apiBase: "http://localhost:8083",
+    ssoUserinfoUrl:
+      "http://keycloak:8100/auth/realms/local_realm/protocol/openid-connect/userinfo",
   },
   routeRules: {
     // Keep content dumps on the server so INTERNAL auth middleware can run.

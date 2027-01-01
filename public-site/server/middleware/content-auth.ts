@@ -29,17 +29,13 @@ export default defineEventHandler(async (event) => {
     return
   }
 
-  const cookie = getHeader(event, "cookie")
-  try {
-    const response = await $fetch.raw(`${apiBase}/api/sso/userinfo`, {
-      redirect: "manual",
-      headers: cookie ? { cookie } : undefined,
+  if (
+    await isReaderSignedIn({
+      cookie: getHeader(event, "cookie"),
+      authorization: getHeader(event, "authorization"),
     })
-    if (response.status === 200) {
-      return
-    }
-  } catch {
-    // Treat a failed userinfo lookup as a signed-out reader.
+  ) {
+    return
   }
 
   throw createError({

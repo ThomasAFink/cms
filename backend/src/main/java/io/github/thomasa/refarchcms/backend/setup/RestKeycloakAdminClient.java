@@ -17,6 +17,7 @@ import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.server.ResponseStatusException;
@@ -35,14 +36,17 @@ public class RestKeycloakAdminClient implements KeycloakAdminClient {
     };
     private static final String AUTHORIZATION = "Authorization";
     private static final String BEARER = "Bearer ";
+    /* package */ static final String SETUP_NONCE_ATTRIBUTE = "cmsSetupNonce";
 
     private final KeycloakAdminProperties properties;
     private final RestClient.Builder restClientBuilder;
     private final ClientHttpRequestFactory requestFactory;
     private final Environment environment;
+    private final SetupProvisioningStore provisioningStore;
 
     public RestKeycloakAdminClient(final KeycloakAdminProperties properties, final RestClient.Builder restClientBuilder,
-            final ClientHttpRequestFactoryBuilder<?> requestFactoryBuilder, final Environment environment) {
+            final ClientHttpRequestFactoryBuilder<?> requestFactoryBuilder, final Environment environment,
+            final SetupProvisioningStore provisioningStore) {
         this.properties = properties;
         this.restClientBuilder = restClientBuilder;
         this.requestFactory = requestFactoryBuilder.build(
@@ -50,6 +54,7 @@ public class RestKeycloakAdminClient implements KeycloakAdminClient {
                         .withConnectTimeout(Duration.ofSeconds(KEYCLOAK_FETCH_TIMEOUT))
                         .withReadTimeout(Duration.ofSeconds(KEYCLOAK_FETCH_TIMEOUT)));
         this.environment = environment;
+        this.provisioningStore = provisioningStore;
     }
 
     @PostConstruct
@@ -61,10 +66,12 @@ public class RestKeycloakAdminClient implements KeycloakAdminClient {
     public String createAdminUser(final String username, final String email, final String password) {
         final RestClient client = client();
         final String token = adminToken(client);
-        createUser(client, token, username, email);
+        final String nonce = provisioningStore.nonceFor(username);
 
         String userId = null;
+        boolean owned = false;
         try {
+            owned = createOrRecoverUser(client, token, username, email, nonce);
             userId = findUserId(client, token, username);
             client.put()
                     .uri(properties.getUrl() + "/auth/admin/realms/{realm}/users/{id}/reset-password",
@@ -80,7 +87,9 @@ public class RestKeycloakAdminClient implements KeycloakAdminClient {
             assignAdminRole(client, token, userId, clientUuid, adminRole);
             return userId;
         } catch (final RuntimeException exception) {
-            deleteCreatedUser(client, token, username, userId);
+            if (owned) {
+                deleteCreatedUser(client, token, username, userId);
+            }
             throw exception;
         }
     }
@@ -115,7 +124,11 @@ public class RestKeycloakAdminClient implements KeycloakAdminClient {
         }
     }
 
-    private void createUser(final RestClient client, final String token, final String username, final String email) {
+    /// Creates the setup admin, or recovers an incomplete user that carries this attempt's nonce.
+    ///
+    /// @return true when this setup attempt owns the Keycloak user
+    private boolean createOrRecoverUser(final RestClient client, final String token, final String username,
+            final String email, final String nonce) {
         try {
             client.post()
                     .uri(properties.getUrl() + "/auth/admin/realms/{realm}/users", properties.getRealm())
@@ -125,15 +138,49 @@ public class RestKeycloakAdminClient implements KeycloakAdminClient {
                             "username", username,
                             "email", email,
                             "enabled", true,
-                            "emailVerified", true))
+                            "emailVerified", true,
+                            "attributes", Map.of(SETUP_NONCE_ATTRIBUTE, List.of(nonce))))
                     .retrieve()
                     .toBodilessEntity();
+            return true;
         } catch (final RestClientResponseException exception) {
             if (exception.getStatusCode().value() == HttpStatus.CONFLICT.value()) {
+                if (userHasNonce(client, token, username, nonce)) {
+                    return true;
+                }
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Keycloak user already exists", exception);
             }
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Could not create the Keycloak admin", exception);
+        } catch (final ResourceAccessException exception) {
+            if (userHasNonce(client, token, username, nonce)) {
+                return true;
+            }
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Could not create the Keycloak admin", exception);
         }
+    }
+
+    private boolean userHasNonce(final RestClient client, final String token, final String username, final String nonce) {
+        try {
+            final List<Map<String, Object>> users = findUsers(client, token, username);
+            if (users == null || users.isEmpty()) {
+                return false;
+            }
+            return nonceMatches(users.getFirst().get("attributes"), nonce);
+        } catch (final RuntimeException exception) {
+            log.debug("Could not read the Keycloak setup nonce for {}.", username, exception);
+            return false;
+        }
+    }
+
+    private static boolean nonceMatches(final Object attributes, final String nonce) {
+        if (!(attributes instanceof Map<?, ?> attributeMap)) {
+            return false;
+        }
+        final Object values = attributeMap.get(SETUP_NONCE_ATTRIBUTE);
+        if (values instanceof List<?> nonceValues) {
+            return nonceValues.stream().anyMatch(nonce::equals);
+        }
+        return nonce.equals(values);
     }
 
     private void assignAdminRole(final RestClient client, final String token, final String userId,
@@ -174,16 +221,20 @@ public class RestKeycloakAdminClient implements KeycloakAdminClient {
     }
 
     private String findUserId(final RestClient client, final String token, final String username) {
-        final List<Map<String, Object>> users = client.get()
+        final List<Map<String, Object>> users = findUsers(client, token, username);
+        if (users == null || users.isEmpty() || users.getFirst().get("id") == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Created Keycloak user was not found");
+        }
+        return users.getFirst().get("id").toString();
+    }
+
+    private List<Map<String, Object>> findUsers(final RestClient client, final String token, final String username) {
+        return client.get()
                 .uri(properties.getUrl() + "/auth/admin/realms/{realm}/users?username={username}&exact=true",
                         properties.getRealm(), username)
                 .header(AUTHORIZATION, BEARER + token)
                 .retrieve()
                 .body(LIST_OF_MAPS);
-        if (users == null || users.isEmpty() || users.getFirst().get("id") == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Created Keycloak user was not found");
-        }
-        return users.getFirst().get("id").toString();
     }
 
     private String findClientUuid(final RestClient client, final String token) {

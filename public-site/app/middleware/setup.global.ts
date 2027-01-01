@@ -22,27 +22,11 @@ export default defineNuxtRouteMiddleware(async (to) => {
     status.deploymentProfile === "INTERNAL" &&
     to.path !== "/setup"
   ) {
-    const signedIn = await isReaderSignedIn()
+    const signedIn = await isReaderSignedIn(
+      import.meta.server ? useRequestHeaders(["cookie", "authorization"]) : {},
+    )
     if (!signedIn) {
       return navigateTo("/oauth2/authorization/sso", { external: true })
     }
   }
 })
-
-async function isReaderSignedIn(): Promise<boolean> {
-  try {
-    const url = import.meta.server
-      ? `${useRuntimeConfig().apiBase}/api/sso/userinfo`
-      : "/api/sso/userinfo"
-    const headers = import.meta.server
-      ? useRequestHeaders(["cookie"])
-      : undefined
-    const response = await $fetch.raw(url, {
-      redirect: "manual",
-      headers,
-    })
-    return response.status === 200
-  } catch {
-    return false
-  }
-}
