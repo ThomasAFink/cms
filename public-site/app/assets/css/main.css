@@ -66,6 +66,12 @@ a {
   line-height: 1.2;
 }
 
+.published-pages {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
 @media (max-width: 640px) {
   .site-header {
     padding: 0.9rem 1rem;

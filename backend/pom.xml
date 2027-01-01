@@ -303,7 +303,7 @@
                 <version>${springdoc-openapi-maven-plugin.version}</version>
                 <configuration>
                     <apiDocsUrl>http://localhost:8086/v3/api-docs.yaml</apiDocsUrl>
-                    <outputFileName>${project.name}.yaml</outputFileName>
+                    <outputFileName>refarch-cms-backend.yaml</outputFileName>
                     <outputDir>${project.basedir}/api-spec</outputDir>
                     <failOnError>true</failOnError>
                 </configuration>

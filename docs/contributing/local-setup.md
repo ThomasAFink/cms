@@ -92,6 +92,10 @@ curl -sI http://localhost:8083/admin
 
 Gateway, backend, admin, public site, and Keycloak should each print `200`. Postgres should report that it is accepting connections. `/admin` should still return `302` to `/oauth2/authorization/sso`.
 
+## OpenAPI and Swagger UI
+
+With the backend running on the local profile, open `http://localhost:8086/swagger-ui/index.html`. The UI should list `/profile`, `/profile/staff`, and `/public/pages`. See [OpenAPI contract](./openapi.md).
+
 ## Verify gateway routes
 
 The RefArch gateway reads `refarch.security.public-patterns` from the `REFARCH_SECURITY_PUBLICPATTERNS_*` variables in `stack/docker-compose.yml`. Paths that are not public stay authenticated, and CSRF stays on for browser writes.

@@ -42,6 +42,7 @@ export default defineConfig({
           { text: "Documentation site", link: "/contributing/docs" },
           { text: "Versioning", link: "/contributing/versioning" },
           { text: "Local setup", link: "/contributing/local-setup" },
+          { text: "OpenAPI contract", link: "/contributing/openapi" },
           { text: "Identity and login", link: "/contributing/identity" },
           { text: "Code reviews", link: "/contributing/code-reviews" },
           { text: "Repository hygiene", link: "/contributing/repository-hygiene" },

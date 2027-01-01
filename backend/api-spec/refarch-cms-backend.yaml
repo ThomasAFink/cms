@@ -1,13 +1,14 @@
 openapi: 3.0.1
 info:
-  title: refarch-backend
-  description: This is the default starting project for a backend project based on
-    the reference architecture of it@M
+  title: refarch-cms-backend
+  description: RefArch CMS backend
   version: 0.0.1-SNAPSHOT
 servers:
 - url: http://localhost:8086
   description: Generated server url
 tags:
+- name: public-content-controller
+  description: Public read API for published content. Pages and posts land here later.
 - name: Actuator
   description: Monitor and interact
   externalDocs:
@@ -146,6 +147,62 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/TheEntityResponseDTO"
+      security:
+      - bearerAuth: []
+  /public/pages:
+    get:
+      tags:
+      - public-content-controller
+      summary: List published pages.
+      description: List published pages. Returns an empty list until pages are stored.
+      operationId: getPublishedPages
+      responses:
+        "200":
+          description: published page summaries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PublishedPageResponseDTO"
+  /profile:
+    get:
+      tags:
+      - user-profile-controller
+      summary: Returns the local CMS profile for the authenticated Keycloak subject.
+      description: |-
+        Returns the local CMS profile for the authenticated Keycloak subject.
+
+        Requires the default role-based CMS authorities. The optional `keycloak-permissions` profile is
+        not supported.
+      operationId: getCurrentProfile
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfileResponseDTO"
+      security:
+      - bearerAuth: []
+  /profile/staff:
+    get:
+      tags:
+      - user-profile-controller
+      summary: Returns the current profile for staff roles.
+      description: |-
+        Returns the current profile for staff roles. Readers are rejected.
+
+        Requires the default role-based CMS authorities. The optional `keycloak-permissions` profile is
+        not supported.
+      operationId: getCurrentStaffProfile
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfileResponseDTO"
       security:
       - bearerAuth: []
   /actuator:
@@ -340,6 +397,36 @@ components:
             $ref: "#/components/schemas/TheEntityResponseDTO"
         page:
           $ref: "#/components/schemas/PageMetadata"
+    PublishedPageResponseDTO:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        title:
+          type: string
+      description: Published page summary for the public read API. Pages land here
+        later.
+    UserProfileResponseDTO:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        subject:
+          type: string
+        username:
+          type: string
+        email:
+          type: string
+        displayName:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
     Link:
       type: object
       properties:

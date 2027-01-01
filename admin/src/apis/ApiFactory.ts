@@ -1,5 +1,5 @@
 import { getSecurityHeaders } from "@/apis/fetch-utils";
-import { BaseAPI, Configuration } from "@/apis/generated/refarch-backend";
+import { BaseAPI, Configuration } from "@/apis/generated/refarch-cms-backend";
 import { BASE_API_PATH } from "@/constants";
 
 type ApiCtor<T extends BaseAPI> = new (config: Configuration) => T;
