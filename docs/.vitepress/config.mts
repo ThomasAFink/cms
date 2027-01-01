@@ -44,6 +44,7 @@ export default defineConfig({
           { text: "Local setup", link: "/contributing/local-setup" },
           { text: "Identity and login", link: "/contributing/identity" },
           { text: "Code reviews", link: "/contributing/code-reviews" },
+          { text: "Repository hygiene", link: "/contributing/repository-hygiene" },
         ],
       },
     ],

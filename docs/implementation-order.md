@@ -19,7 +19,7 @@ Initial setup from [#55](https://github.com/ThomasAFink/cms/issues/55) is comple
 Setup is not the finished product. These gaps remain before feature work can feel like a CMS:
 
 - Opening the admin on port 8081 can flicker, because login belongs on the gateway at `http://localhost:8083/admin`
-- `cmsautomation`, CodeQL, Trivy, Renovate, rulesets, and the project board are not in place yet
+- `cmsautomation` and the project board are not in place yet
 
 ## Order
 
@@ -27,8 +27,7 @@ Work top to bottom. Later items depend on earlier ones.
 
 ### 1. Finish the foundation
 
-1. Add remaining security and repo hygiene: Renovate, CodeQL, Trivy, dependency review, actionlint, rulesets ([#23](https://github.com/ThomasAFink/cms/issues/23), [#26](https://github.com/ThomasAFink/cms/issues/26))
-2. Publish the CMS OpenAPI contract ([#29](https://github.com/ThomasAFink/cms/issues/29))
+1. Publish the CMS OpenAPI contract ([#29](https://github.com/ThomasAFink/cms/issues/29))
 
 Do not start pages, posts, or the setup wizard before gateway routes and CMS roles exist. Those features need `/admin`, public `/`, and real roles.
 
@@ -111,7 +110,9 @@ These issues are done even if they are still open:
 - [#5](https://github.com/ThomasAFink/cms/issues/5) CMS Keycloak roles and local user profiles
 - [#18](https://github.com/ThomasAFink/cms/issues/18) Keycloak username and password login
 - [#7](https://github.com/ThomasAFink/cms/issues/7) staff login and admin shell
+- [#23](https://github.com/ThomasAFink/cms/issues/23) Renovate, CodeQL, Trivy, dependency review, and actionlint
+- [#26](https://github.com/ThomasAFink/cms/issues/26) ruleset and required status checks
 
 ## Next issue to implement
 
-Start with [#23](https://github.com/ThomasAFink/cms/issues/23) and [#26](https://github.com/ThomasAFink/cms/issues/26): Renovate, CodeQL, Trivy, dependency review, actionlint, and rulesets. Gateway routes, health checks, CMS roles, Keycloak password login, and the staff admin shell are in place.
+Start with [#29](https://github.com/ThomasAFink/cms/issues/29): publish the CMS OpenAPI contract. Gateway routes, health checks, CMS roles, Keycloak password login, the staff admin shell, and repository hygiene are in place.
