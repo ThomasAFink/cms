@@ -23,8 +23,16 @@ const router = createRouter({
 router.beforeEach(async (to, from) => {
   const userInfoStore = useUserInfoStore();
   const snackbarStore = useSnackbarStore();
+  if (to.path === "/signed-out") {
+    return true;
+  }
+
   if (!userInfoStore.userInfo) {
     await userInfoStore.fetchUserInfo();
+  }
+
+  if (!userInfoStore.userInfo) {
+    return { path: "/signed-out" };
   }
 
   if (
@@ -40,12 +48,15 @@ router.beforeEach(async (to, from) => {
     icon: mdiShieldLock,
   });
 
-  // Check if application was already running in browser
+  if (to.path !== "/no-access") {
+    return { path: "/no-access" };
+  }
+
   if (from.name) {
     return false;
   }
 
-  return { path: "/" };
+  return { path: "/no-access" };
 });
 
 if (import.meta.hot) {

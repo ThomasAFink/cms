@@ -50,10 +50,25 @@
           :tags="['global']"
           variant="text"
         />
+        <span
+          v-if="userInfoStore.userInfo !== null"
+          class="mr-2"
+          data-test="signed-in-user"
+        >
+          {{ userInfoStore.userInfo.preferred_username }}
+        </span>
         <ad2-image-avatar
           v-if="userInfoStore.userInfo !== null"
           :username="userInfoStore.userInfo.preferred_username"
         />
+        <v-btn
+          class="ml-2"
+          data-test="logout-button"
+          variant="text"
+          @click="logout"
+        >
+          {{ t("common.actions.logout") }}
+        </v-btn>
       </v-col>
     </v-row>
   </v-app-bar>
@@ -71,6 +86,7 @@ import ThemeToggleBtn from "@/components/common/ThemeToggleBtn.vue";
 import { APPSWITCHER_URL } from "@/constants";
 import { useSnackbarStore } from "@/stores/snackbar";
 import { useUserInfoStore } from "@/stores/userinfo";
+import { buildLogoutUrl } from "@/utils/logout";
 
 const userInfoStore = useUserInfoStore();
 const snackbarStore = useSnackbarStore();
@@ -84,6 +100,12 @@ function search() {
       text: "Sie haben nach " + query.value + " gesucht. ;)",
     });
   }
+}
+
+function logout() {
+  window.location.assign(
+    buildLogoutUrl(`${window.location.origin}/admin/signed-out`)
+  );
 }
 
 const rules = useRules();

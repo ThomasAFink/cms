@@ -12,7 +12,20 @@ export function AdminHealthPlugin(): Plugin {
     name: "vite-plugin-admin-health",
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        const path = req.url?.split("?")[0] ?? "";
+        const rawUrl = req.url ?? "";
+        const path = rawUrl.split("?")[0] ?? "";
+        if (
+          (req.method === "GET" || req.method === "HEAD") &&
+          path === "/admin"
+        ) {
+          const query = rawUrl.includes("?")
+            ? rawUrl.slice(rawUrl.indexOf("?"))
+            : "";
+          res.statusCode = 302;
+          res.setHeader("Location", `/admin/${query}`);
+          res.end();
+          return;
+        }
         if (
           (req.method === "GET" || req.method === "HEAD") &&
           healthPaths.has(path)

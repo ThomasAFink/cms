@@ -1,0 +1,21 @@
+:root {
+  --refarch-cms-primary: #333333;
+  --refarch-cms-secondary: #ffcc00;
+}
+
+.login-pf body,
+.pf-v5-c-login {
+  background: var(--refarch-cms-primary);
+}
+
+#kc-header-wrapper,
+.pf-v5-c-login__main-header .pf-v5-c-title {
+  color: var(--refarch-cms-secondary);
+}
+
+.pf-v5-c-button.pf-m-primary,
+#kc-login {
+  background-color: var(--refarch-cms-secondary);
+  border-color: var(--refarch-cms-secondary);
+  color: var(--refarch-cms-primary);
+}

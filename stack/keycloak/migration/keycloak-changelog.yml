@@ -10,4 +10,5 @@ includes:
   - path: 09_add-cms-roles.yml
   - path: 10_add-cms-users.yml
   - path: 11_assign-cms-roles.yml
+  - path: 12_set-login-theme.yml
   #- path: permissions/P01_init_permissions.yml

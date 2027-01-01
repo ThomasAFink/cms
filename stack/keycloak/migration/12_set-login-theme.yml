@@ -1,0 +1,13 @@
+id: set CMS login theme
+author: Default
+realm: local_realm
+changes:
+  - updateRealm:
+      id: local_realm
+      displayName: RefArch CMS
+      loginTheme: refarch-cms
+  - updateClient:
+      clientId: local
+      attributes:
+        "post.logout.redirect.uris": "+"
+

@@ -1,20 +1,13 @@
 <template>
-  <v-navigation-drawer
-    v-model="showDrawer"
-    temporary
-  >
+  <v-navigation-drawer v-model="showDrawer">
     <v-list>
-      <v-list-item to="/">
-        <v-list-item-title>
-          {{ t("views.index.navText") }}
-        </v-list-item-title>
-      </v-list-item>
       <v-list-item
-        v-if="showGetStarted"
-        to="/get-started"
+        v-for="section in visibleSections"
+        :key="section.path"
+        :to="section.path"
       >
         <v-list-item-title>
-          {{ t("views.getStarted.navText") }}
+          {{ section.title }}
         </v-list-item-title>
       </v-list-item>
     </v-list>
@@ -22,13 +15,31 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import useHasAnyRole from "@/composables/useHasAnyRole";
-import { CMS_ROLES } from "@/types/Role";
+import { STAFF_ROLES } from "@/types/Role";
 
 const showDrawer = defineModel<boolean>({ required: true });
-const showGetStarted = useHasAnyRole([...CMS_ROLES]);
-
+const hasStaffRole = useHasAnyRole([...STAFF_ROLES]);
 const { t } = useI18n();
+
+const visibleSections = computed(() => {
+  if (!hasStaffRole.value) {
+    return [];
+  }
+
+  return [
+    { path: "/", title: t("views.dashboard.navText") },
+    { path: "/pages", title: t("views.pages.navText") },
+    { path: "/posts", title: t("views.posts.navText") },
+    { path: "/media", title: t("views.media.navText") },
+    { path: "/comments", title: t("views.comments.navText") },
+    { path: "/insights", title: t("views.insights.navText") },
+    { path: "/appearance", title: t("views.appearance.navText") },
+    { path: "/users", title: t("views.users.navText") },
+    { path: "/settings", title: t("views.settings.navText") },
+  ];
+});
 </script>

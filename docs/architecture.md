@@ -70,7 +70,7 @@ Persistence is PostgreSQL. Schema changes go through migrations.
 
 Keycloak is the identity provider. The CMS stores a local user profile keyed by the Keycloak subject, plus CMS-specific fields such as display name and comment preferences. Passwords live in Keycloak.
 
-Standalone installs use the Keycloak username and password form. The gateway still performs the OpenID Connect login and session handling from RefArch. Local login sessions idle out after 48 hours and cannot last longer than one week. Corporate installs can broker Entra ID, LDAP, or another provider in Keycloak. ADR 0004 records this.
+Standalone installs use the Keycloak username and password form. The gateway still performs the OpenID Connect login and session handling from RefArch. Local login sessions idle out after 48 hours and cannot last longer than one week. Corporate installs can broker Entra ID, LDAP, or another provider in Keycloak. ADR 0004 records this. The local steps are in [identity and login](contributing/identity.md).
 
 ### First-run setup
 
