@@ -4,7 +4,7 @@ Pull requests run RefArch-style security and dependency checks. Findings appear 
 
 ## Renovate
 
-[`renovate.json5`](https://github.com/ThomasAFink/cms/blob/main/renovate.json5) extends the RefArch preset and limits updates to `backend`, `admin`, `public-site`, `docs`, `stack`, `cmsautomation`, and GitHub Actions.
+[`renovate.json5`](https://github.com/ThomasAFink/cms/blob/main/renovate.json5) extends the RefArch preset and limits updates to `backend`, `admin`, `public-site`, `docs`, `stack`, `cmsautomation`, GitHub Actions, and the root `package.json` and `package-lock.json`.
 
 Renovate commit subjects use `chore(GH):` so they pass the repository commit-message check.
 
@@ -23,13 +23,13 @@ The repository uses Renovate instead of Dependabot version updates. Dependabot s
 
 Leave GitHub default CodeQL setup off. Advanced setup and default setup cannot run together.
 
-Enabled languages always run, including when a pull request did not touch that language. `main` requires those checks, and a skipped job would otherwise leave the requirement unfinished.
+Enabled languages always run, including when a pull request did not touch that language, so each required CodeQL check reports a result. A job skipped by its `if` condition reports success and does not block a merge. A workflow that never starts leaves a required check pending.
 
 ## Trivy
 
 [`.github/workflows/trivy.yml`](https://github.com/ThomasAFink/cms/blob/main/.github/workflows/trivy.yml) scans the repository on every pull request and every day at 03:00 UTC. Known exceptions live in [`.trivyignore`](https://github.com/ThomasAFink/cms/blob/main/.trivyignore).
 
-The workflow scans the whole repository instead of RefArch per-module jobs. A required Trivy check needs one job that always reports.
+The workflow scans the whole repository instead of RefArch per-module jobs. A required Trivy check needs one job that always starts.
 
 ## Dependency review and actionlint
 
