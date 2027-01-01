@@ -20,12 +20,21 @@ export const useUserInfoStore = defineStore("userInfo", () => {
   const internalUserInfo = ref<UserInfo | null>(null);
   const userInfo = readonly(internalUserInfo);
   const loadState = ref<UserInfoLoadState>("unknown");
+  let latestRequestId = 0;
 
   async function fetchUserInfo(): Promise<void> {
+    const requestId = ++latestRequestId;
     try {
-      internalUserInfo.value = await getUserInfo();
+      const loadedUserInfo = await getUserInfo();
+      if (requestId !== latestRequestId) {
+        return;
+      }
+      internalUserInfo.value = loadedUserInfo;
       loadState.value = "authenticated";
     } catch (error) {
+      if (requestId !== latestRequestId) {
+        return;
+      }
       internalUserInfo.value = null;
       if (error instanceof UserInfoAuthError) {
         loadState.value = "unauthenticated";
