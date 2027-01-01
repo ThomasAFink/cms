@@ -40,12 +40,14 @@ class RestKeycloakAdminClientTest {
     private HttpServer keycloak;
     private final AtomicInteger createCalls = new AtomicInteger();
     private final AtomicReference<String> createdNonce = new AtomicReference<>();
+    private final AtomicReference<String> retryNonce = new AtomicReference<>();
     private boolean failNextLookup;
 
     @BeforeEach
     void setUp() throws IOException {
         createCalls.set(0);
         createdNonce.set(null);
+        retryNonce.set(null);
         failNextLookup = false;
         keycloak = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         keycloak.setExecutor(Executors.newCachedThreadPool());
@@ -71,6 +73,7 @@ class RestKeycloakAdminClientTest {
         assertThat(createdNonce.get()).isNotBlank();
         assertThat(client.createAdminUser("setupadmin", "setupadmin@local.cms", "setup-pass")).isEqualTo("user-1");
         assertThat(createCalls.get()).isEqualTo(2);
+        assertThat(retryNonce.get()).isEqualTo(createdNonce.get());
     }
 
     private RestKeycloakAdminClient client() {
@@ -105,9 +108,9 @@ class RestKeycloakAdminClientTest {
         }
         if ("POST".equals(exchange.getRequestMethod()) && path.endsWith("/users")) {
             final String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
-            createdNonce.set(extractNonce(body));
             final int call = createCalls.incrementAndGet();
             if (call == 1) {
+                createdNonce.set(extractNonce(body));
                 try {
                     Thread.sleep(1500);
                 } catch (final InterruptedException exception) {
@@ -116,6 +119,7 @@ class RestKeycloakAdminClientTest {
                 write(exchange, 201, "");
                 return;
             }
+            retryNonce.set(extractNonce(body));
             write(exchange, 409, "{\"error\":\"exists\"}");
             return;
         }

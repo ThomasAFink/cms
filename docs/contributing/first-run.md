@@ -27,6 +27,8 @@ A public install serves reader pages without login.
 
 An internal install asks for login before showing site pages, including Nuxt Content data routes such as `/__nuxt_content/**`. Browser requests validate the gateway session cookie. Server requests through the gateway validate the relayed bearer token against Keycloak userinfo. Staff admin login works in both profiles. Corporate SSO is added later in Keycloak. See [identity and login](./identity.md).
 
+With the local stack running, `cd public-site && npm test` signs in as `reader` and opens INTERNAL `/` and `/about`. That live check is skipped when the gateway is not reachable.
+
 ## Local stack
 
 Local testdata marks the CMS as installed so the existing `admin` / `admin` users keep working. `GET /api/public/setup` then reports `installed: true`.

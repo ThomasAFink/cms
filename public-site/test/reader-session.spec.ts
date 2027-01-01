@@ -43,13 +43,26 @@ describe("checkReaderSession", () => {
     ).resolves.toBe(false)
   })
 
-  it("givenGatewayCookie_thenAcceptBrowserReader", async () => {
+  it("givenGatewayCookie_thenAcceptServerReader", async () => {
     await expect(
       checkReaderSession({
         server: true,
         incoming: { cookie: "SESSION=abc" },
         fetchRaw: fetchStatus({
           "http://localhost:8083/api/sso/userinfo": 200,
+        }),
+        apiBase: "http://localhost:8083",
+        ssoUserinfoUrl: "http://keycloak/userinfo",
+      }),
+    ).resolves.toBe(true)
+  })
+
+  it("givenBrowserSession_thenAcceptGatewayUserinfo", async () => {
+    await expect(
+      checkReaderSession({
+        server: false,
+        fetchRaw: fetchStatus({
+          "/api/sso/userinfo": 200,
         }),
         apiBase: "http://localhost:8083",
         ssoUserinfoUrl: "http://keycloak/userinfo",
