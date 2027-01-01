@@ -23,6 +23,12 @@ export default defineNuxtConfig({
   runtimeConfig: {
     apiBase: "http://localhost:8083",
   },
+  routeRules: {
+    // Keep content dumps on the server so INTERNAL auth middleware can run.
+    "/__nuxt_content/**": { prerender: false },
+    "/__nuxt_content/content/sql_dump.txt": { prerender: false },
+    "/__nuxt_content/info/sql_dump.txt": { prerender: false },
+  },
   devServer: {
     host: "0.0.0.0",
     port: 3000,

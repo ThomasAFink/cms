@@ -4,6 +4,11 @@ interface SetupStatus {
 }
 
 export default defineEventHandler(async (event) => {
+  // Build-time prerender has no gateway or session. Runtime still enforces INTERNAL login.
+  if (import.meta.prerender) {
+    return
+  }
+
   const path = event.path.split("?")[0] ?? event.path
   if (!path.startsWith("/__nuxt_content")) {
     return
