@@ -7,6 +7,9 @@ servers:
 - url: http://localhost:8086
   description: Generated server url
 tags:
+- name: setup-controller
+  description: Public first-run setup API. The wizard is available only while the
+    CMS is uninstalled.
 - name: public-content-controller
   description: Public read API for published content. Pages and posts land here later.
 - name: Actuator
@@ -149,6 +152,43 @@ paths:
                 $ref: "#/components/schemas/TheEntityResponseDTO"
       security:
       - bearerAuth: []
+  /public/setup:
+    get:
+      tags:
+      - setup-controller
+      summary: Returns whether first-run setup is complete and the bundled starter
+        themes.
+      description: Returns whether first-run setup is complete and the bundled starter
+        themes.
+      operationId: getSetupStatus
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SetupStatusResponseDTO"
+    post:
+      tags:
+      - setup-controller
+      summary: "Completes first-run setup, creates the Keycloak admin, and locks the\
+        \ wizard."
+      description: "Completes first-run setup, creates the Keycloak admin, and locks\
+        \ the wizard."
+      operationId: completeSetup
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetupRequestDTO"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SetupStatusResponseDTO"
   /public/pages:
     get:
       tags:
@@ -364,6 +404,75 @@ components:
           type: string
           format: uuid
         textAttribute:
+          type: string
+    SetupRequestDTO:
+      required:
+      - adminEmail
+      - adminPassword
+      - adminUsername
+      - deploymentProfile
+      - locale
+      - siteTitle
+      - themeId
+      type: object
+      properties:
+        siteTitle:
+          maxLength: 255
+          minLength: 0
+          type: string
+        locale:
+          maxLength: 16
+          minLength: 0
+          type: string
+        deploymentProfile:
+          type: string
+          enum:
+          - PUBLIC
+          - INTERNAL
+        adminUsername:
+          maxLength: 255
+          minLength: 3
+          type: string
+        adminEmail:
+          maxLength: 255
+          minLength: 0
+          type: string
+          format: email
+        adminPassword:
+          maxLength: 255
+          minLength: 8
+          type: string
+        themeId:
+          minLength: 1
+          type: string
+    SetupStatusResponseDTO:
+      type: object
+      properties:
+        installed:
+          type: boolean
+        siteTitle:
+          type: string
+        locale:
+          type: string
+        deploymentProfile:
+          type: string
+          enum:
+          - PUBLIC
+          - INTERNAL
+        themeId:
+          type: string
+        themes:
+          type: array
+          items:
+            $ref: "#/components/schemas/StarterThemeResponseDTO"
+    StarterThemeResponseDTO:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
           type: string
     PageMetadata:
       required:

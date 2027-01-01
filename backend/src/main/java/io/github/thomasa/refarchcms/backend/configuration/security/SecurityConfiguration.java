@@ -42,6 +42,9 @@ public class SecurityConfiguration {
 
     @Bean
     public SecurityFilterChain filterChain(final HttpSecurity http) throws Exception {
+        // The gateway is the browser session and CSRF boundary. Unauthenticated first-run
+        // writes have no JWT, so this resource server skips CSRF on the setup endpoints.
+        http.csrf(csrf -> csrf.ignoringRequestMatchers("/public/setup", "/api/public/setup"));
         http
                 .authorizeHttpRequests((requests) -> requests.requestMatchers(
                         // allow access to /actuator/info
@@ -71,6 +74,9 @@ public class SecurityConfiguration {
                         PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.HEAD, "/public/**"),
                         PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/api/public/**"),
                         PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.HEAD, "/api/public/**"),
+                        // first-run setup while the CMS is uninstalled
+                        PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/public/setup"),
+                        PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/public/setup"),
                         // keep public 404s from turning into 401 on the error dispatch
                         PathPatternRequestMatcher.withDefaults().matcher("/error"))
                         .permitAll())

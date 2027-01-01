@@ -1,0 +1,132 @@
+package io.github.thomasa.refarchcms.backend.setup;
+
+import static io.github.thomasa.refarchcms.backend.TestConstants.SPRING_TEST_PROFILE;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import io.github.thomasa.refarchcms.backend.TestSecurityConfiguration;
+import io.github.thomasa.refarchcms.backend.TestUtils;
+import io.github.thomasa.refarchcms.backend.setup.dto.SetupRequestDTO;
+import io.github.thomasa.refarchcms.backend.setup.dto.SetupStatusResponseDTO;
+import io.github.thomasa.refarchcms.backend.sitesettings.DeploymentProfile;
+import io.github.thomasa.refarchcms.backend.sitesettings.SiteSettingsRepository;
+import io.github.thomasa.refarchcms.backend.userprofile.UserProfileRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.client.RestTestClient;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.testcontainers.utility.DockerImageName;
+
+@Testcontainers
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureRestTestClient
+@ActiveProfiles(profiles = { SPRING_TEST_PROFILE })
+@Import({ TestSecurityConfiguration.class, TestKeycloakAdminConfiguration.class })
+class SetupIntegrationTest {
+
+    @Autowired
+    private RestTestClient restTestClient;
+
+    @Autowired
+    private SiteSettingsRepository siteSettingsRepository;
+
+    @Autowired
+    private UserProfileRepository userProfileRepository;
+
+    @Container
+    @ServiceConnection
+    @SuppressWarnings("unused")
+    private static final PostgreSQLContainer POSTGRE_SQL_CONTAINER = new PostgreSQLContainer(
+            DockerImageName.parse(TestUtils.getImageFromDockerCompose("postgres")));
+
+    @BeforeEach
+    void setUp() {
+        userProfileRepository.deleteAll();
+        siteSettingsRepository.findById(SetupService.SETTINGS_ID).ifPresent(settings -> {
+            settings.setInstalled(false);
+            settings.setSiteTitle(null);
+            settings.setLocale(null);
+            settings.setDeploymentProfile(null);
+            settings.setThemeId(null);
+            settings.setInstalledAt(null);
+            siteSettingsRepository.save(settings);
+        });
+    }
+
+    @Test
+    void givenUninstalledCms_thenReturnOpenSetupStatus() {
+        restTestClient
+                .get()
+                .uri("/public/setup")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(SetupStatusResponseDTO.class)
+                .value(status -> {
+                    assertThat(status.installed()).isFalse();
+                    assertThat(status.themes()).extracting(theme -> theme.id()).containsExactly("starter", "journal");
+                });
+    }
+
+    @Test
+    void givenValidSetupRequest_thenInstallCmsAndLockWizard() {
+        final SetupRequestDTO request = new SetupRequestDTO(
+                "News Desk", "en", DeploymentProfile.INTERNAL, "setupadmin", "setupadmin@local.cms",
+                "setup-pass", "journal");
+
+        restTestClient
+                .post()
+                .uri("/public/setup")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(request)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(SetupStatusResponseDTO.class)
+                .value(status -> {
+                    assertThat(status.installed()).isTrue();
+                    assertThat(status.siteTitle()).isEqualTo("News Desk");
+                    assertThat(status.deploymentProfile()).isEqualTo(DeploymentProfile.INTERNAL);
+                    assertThat(status.themeId()).isEqualTo("journal");
+                });
+
+        assertThat(userProfileRepository.findByKeycloakSubject("setupadmin-setup-subject")).isPresent();
+
+        restTestClient
+                .post()
+                .uri("/public/setup")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(request)
+                .exchange()
+                .expectStatus().isEqualTo(409);
+    }
+
+    @Test
+    void givenUnknownTheme_thenRejectSetup() {
+        final SetupRequestDTO request = new SetupRequestDTO(
+                "News Desk", "en", DeploymentProfile.PUBLIC, "setupadmin", "setupadmin@local.cms",
+                "setup-pass", "missing-theme");
+
+        restTestClient
+                .post()
+                .uri("/public/setup")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(request)
+                .exchange()
+                .expectStatus().isBadRequest();
+
+        restTestClient
+                .get()
+                .uri("/public/setup")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(SetupStatusResponseDTO.class)
+                .value(status -> assertThat(status.installed()).isFalse());
+    }
+}

@@ -93,6 +93,15 @@ logging:
         application_name: ${spring.application.name}
         application_group: ${spring.application.group}
 
+cms:
+  setup:
+    keycloak:
+      url: ${sso.url:http://keycloak:8100}
+      realm: ${sso.realm:local_realm}
+      client-id: ${sso.client:local}
+      admin-username: admin
+      admin-password: admin
+
 info:
   application:
     name: ${spring.application.name}

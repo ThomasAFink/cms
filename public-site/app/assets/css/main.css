@@ -72,6 +72,33 @@ a {
   border-top: 1px solid var(--line);
 }
 
+html.theme-journal {
+  --bg: #f3efe4;
+  --brand: #7a3e12;
+}
+
+.setup-wizard form {
+  display: grid;
+  gap: 1rem;
+}
+
+.setup-wizard label,
+.setup-wizard fieldset {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.setup-wizard input[type="text"],
+.setup-wizard input[type="email"],
+.setup-wizard input[type="password"],
+.setup-wizard input:not([type]) {
+  padding: 0.5rem 0.65rem;
+}
+
+.setup-error {
+  color: #8a1f1f;
+}
+
 @media (max-width: 640px) {
   .site-header {
     padding: 0.9rem 1rem;

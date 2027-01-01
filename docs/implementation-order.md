@@ -27,18 +27,15 @@ Work top to bottom. Later items depend on earlier ones.
 
 ### 1. Finish the foundation
 
-Gateway routes, CMS roles, staff login, repository hygiene, and the OpenAPI contract are in place.
-
-Do not start pages, posts, or the setup wizard before the CMS API contract exists. Those features need `/admin`, public `/`, real roles, and documented endpoints.
+Gateway routes, CMS roles, staff login, repository hygiene, the OpenAPI contract, first-run setup, and public or internal profiles are in place.
 
 ### 2. First-run and staff home
 
-1. First-run wizard: site title, public or internal profile, initial admin, starter theme ([#19](https://github.com/ThomasAFink/cms/issues/19), [#20](https://github.com/ThomasAFink/cms/issues/20))
-2. Admin dashboard as the screen after login ([#36](https://github.com/ThomasAFink/cms/issues/36))
-3. Settings: general, reading, discussion, media, permalinks ([#37](https://github.com/ThomasAFink/cms/issues/37))
-4. Users admin for CMS profiles and roles ([#38](https://github.com/ThomasAFink/cms/issues/38))
+1. Admin dashboard as the screen after login ([#36](https://github.com/ThomasAFink/cms/issues/36))
+2. Settings: general, reading, discussion, media, permalinks ([#37](https://github.com/ThomasAFink/cms/issues/37))
+3. Users admin for CMS profiles and roles ([#38](https://github.com/ThomasAFink/cms/issues/38))
 
-The wizard needs settings storage, an admin role, and a starter theme. A minimal default theme can land with the wizard and then be finished in the next slice.
+The first-run wizard, settings storage, admin role, and starter themes are in place. The default theme is finished in the next slice.
 
 ### 3. MVP publish slice
 
@@ -113,7 +110,9 @@ These issues are done even if they are still open:
 - [#23](https://github.com/ThomasAFink/cms/issues/23) Renovate, CodeQL, Trivy, dependency review, and actionlint
 - [#26](https://github.com/ThomasAFink/cms/issues/26) ruleset and required status checks
 - [#29](https://github.com/ThomasAFink/cms/issues/29) CMS OpenAPI contract
+- [#19](https://github.com/ThomasAFink/cms/issues/19) first-run setup wizard
+- [#20](https://github.com/ThomasAFink/cms/issues/20) public and internal deployment profiles
 
 ## Next issue to implement
 
-Start with first-run setup ([#19](https://github.com/ThomasAFink/cms/issues/19), [#20](https://github.com/ThomasAFink/cms/issues/20)). Gateway routes, health checks, CMS roles, Keycloak password login, the staff admin shell, repository hygiene, and the CMS OpenAPI contract are in place.
+Start with the admin dashboard ([#36](https://github.com/ThomasAFink/cms/issues/36)). First-run setup, public and internal profiles, gateway routes, health checks, CMS roles, Keycloak password login, the staff admin shell, repository hygiene, and the CMS OpenAPI contract are in place.

@@ -14,7 +14,7 @@ The RefArch gateway disables application logout and keeps its own session until 
 
 ## Corporate identity providers
 
-A corporate install keeps the same gateway login. Add the identity provider in Keycloak, then keep a local admin account for break-glass access.
+A corporate install keeps the same gateway login. Finish first-run setup first so a local admin exists, then add the identity provider in Keycloak and keep that local admin account for break-glass access. See [first-run setup](./first-run.md).
 
 1. Open the Keycloak admin console for `local_realm`
 2. For LDAP or Active Directory, add a User Federation provider and map the CMS client roles
