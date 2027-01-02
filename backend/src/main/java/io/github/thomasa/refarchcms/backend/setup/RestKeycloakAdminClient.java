@@ -180,42 +180,80 @@ public class RestKeycloakAdminClient implements KeycloakAdminClient {
                     .uri(properties.getUrl() + "/auth/admin/realms/{realm}/users", properties.getRealm())
                     .contentType(MediaType.APPLICATION_JSON)
                     .header(AUTHORIZATION, BEARER + token)
-                    .body(Map.of(
-                            "username", username,
-                            "email", email,
-                            "enabled", true,
-                            "emailVerified", true,
-                            ATTRIBUTES, Map.of(SETUP_NONCE_ATTRIBUTE, List.of(nonce))))
+                    .body(setupUser(username, email, nonce))
                     .retrieve()
                     .toBodilessEntity();
             return true;
         } catch (final RestClientResponseException exception) {
             if (exception.getStatusCode().value() == HttpStatus.CONFLICT.value()) {
-                if (userHasNonce(client, token, username, nonce)) {
+                if (recoverOwnedUser(client, token, username, email, nonce)) {
                     return true;
                 }
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Keycloak user already exists", exception);
             }
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Could not create the Keycloak admin", exception);
         } catch (final ResourceAccessException exception) {
-            if (userHasNonce(client, token, username, nonce)) {
+            if (recoverOwnedUser(client, token, username, email, nonce)) {
                 return true;
             }
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Could not create the Keycloak admin", exception);
         }
     }
 
-    private boolean userHasNonce(final RestClient client, final String token, final String username, final String nonce) {
+    private boolean recoverOwnedUser(final RestClient client, final String token, final String username,
+            final String email, final String nonce) {
         try {
             final List<Map<String, Object>> users = findUsers(client, token, username);
-            if (users == null || users.isEmpty()) {
+            if (users == null || users.isEmpty() || !nonceMatches(users.getFirst().get(ATTRIBUTES), nonce)) {
                 return false;
             }
-            return nonceMatches(users.getFirst().get(ATTRIBUTES), nonce);
+            reconcileOwnedUser(client, token, users.getFirst(), username, email);
+            return true;
+        } catch (final ResponseStatusException exception) {
+            throw exception;
         } catch (final RuntimeException exception) {
             log.debug("Could not read the Keycloak setup nonce for {}.", username, exception);
             return false;
         }
+    }
+
+    /// Keycloak Verify Profile requires first and last name, and a retry may submit a new email.
+    private void reconcileOwnedUser(final RestClient client, final String token, final Map<String, Object> user,
+            final String username, final String email) {
+        final Object userId = user.get("id");
+        if (userId == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Created Keycloak user was not found");
+        }
+        if (email.equals(user.get("email")) && username.equals(user.get("firstName"))
+                && username.equals(user.get("lastName"))) {
+            return;
+        }
+        user.put("email", email);
+        user.put("firstName", username);
+        user.put("lastName", username);
+        try {
+            client.put()
+                    .uri(properties.getUrl() + "/auth/admin/realms/{realm}/users/{id}",
+                            properties.getRealm(), userId.toString())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .header(AUTHORIZATION, BEARER + token)
+                    .body(user)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (final RestClientResponseException exception) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Could not update the Keycloak admin", exception);
+        }
+    }
+
+    private static Map<String, Object> setupUser(final String username, final String email, final String nonce) {
+        return Map.of(
+                "username", username,
+                "email", email,
+                "firstName", username,
+                "lastName", username,
+                "enabled", true,
+                "emailVerified", true,
+                ATTRIBUTES, Map.of(SETUP_NONCE_ATTRIBUTE, List.of(nonce)));
     }
 
     private static boolean nonceMatches(final Object attributes, final String nonce) {

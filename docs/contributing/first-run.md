@@ -15,7 +15,7 @@ The form collects:
 3. First admin username, email, and password
 4. A bundled starter theme: `starter` or `journal`
 
-On submit, `POST /api/public/setup` creates the Keycloak user, sets the password, assigns the CMS `admin` role, and saves the settings. A second submit returns `409`. After setup, `/admin` uses the normal gateway login. Sign in with the username and password just created.
+On submit, `POST /api/public/setup` creates the Keycloak user, sets the password, assigns the CMS `admin` role, and saves the settings. Setup stores the username as the Keycloak first and last name so the first login is not stopped by Verify Profile. A second submit returns `409`. After setup, `/admin` uses the normal gateway login. Sign in with the username and password just created.
 
 The installer uses the local Keycloak bootstrap admin only while setup is open. Those credentials stay in backend configuration under `cms.setup.keycloak`. Before creating the first admin, setup declares the admin-only Keycloak user attribute `cmsSetupNonce` so a retry can recover a user if the create response is lost.
 

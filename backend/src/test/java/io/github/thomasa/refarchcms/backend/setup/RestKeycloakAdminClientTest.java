@@ -43,6 +43,7 @@ class RestKeycloakAdminClientTest {
     private final AtomicInteger createCalls = new AtomicInteger();
     private final AtomicReference<String> createdNonce = new AtomicReference<>();
     private final AtomicReference<String> retryNonce = new AtomicReference<>();
+    private final AtomicReference<String> recoveredEmail = new AtomicReference<>();
     private boolean failNextLookup;
 
     @BeforeEach
@@ -50,6 +51,7 @@ class RestKeycloakAdminClientTest {
         createCalls.set(0);
         createdNonce.set(null);
         retryNonce.set(null);
+        recoveredEmail.set(null);
         failNextLookup = false;
         keycloak = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         keycloakExecutor = Executors.newCachedThreadPool();
@@ -77,9 +79,10 @@ class RestKeycloakAdminClientTest {
                 .isInstanceOf(ResponseStatusException.class);
 
         assertThat(createdNonce.get()).isNotBlank();
-        assertThat(client.createAdminUser("setupadmin", "setupadmin@local.cms", "setup-pass")).isEqualTo("user-1");
+        assertThat(client.createAdminUser("setupadmin", "changed@local.cms", "setup-pass")).isEqualTo("user-1");
         assertThat(createCalls.get()).isEqualTo(2);
         assertThat(retryNonce.get()).isEqualTo(createdNonce.get());
+        assertThat(recoveredEmail.get()).isEqualTo("changed@local.cms");
     }
 
     private RestKeycloakAdminClient client() {
@@ -145,8 +148,14 @@ class RestKeycloakAdminClientTest {
                 return;
             }
             write(exchange, 200,
-                    "[{\"id\":\"user-1\",\"username\":\"setupadmin\",\"attributes\":{\"cmsSetupNonce\":[\""
-                            + createdNonce.get() + "\"]}}]");
+                    "[{\"id\":\"user-1\",\"username\":\"setupadmin\",\"email\":\"setupadmin@local.cms\","
+                            + "\"attributes\":{\"cmsSetupNonce\":[\"" + createdNonce.get() + "\"]}}]");
+            return;
+        }
+        if ("PUT".equals(exchange.getRequestMethod()) && path.endsWith("/users/user-1")) {
+            final String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+            recoveredEmail.set(extractJsonString(body, "email"));
+            write(exchange, 204, "");
             return;
         }
         if (path.contains("/reset-password") || path.contains("/role-mappings/")) {
@@ -166,6 +175,16 @@ class RestKeycloakAdminClientTest {
 
     private static String extractNonce(final String body) {
         final String marker = "\"cmsSetupNonce\":[\"";
+        final int start = body.indexOf(marker);
+        if (start < 0) {
+            return "";
+        }
+        final int valueStart = start + marker.length();
+        return body.substring(valueStart, body.indexOf('"', valueStart));
+    }
+
+    private static String extractJsonString(final String body, final String field) {
+        final String marker = "\"" + field + "\":\"";
         final int start = body.indexOf(marker);
         if (start < 0) {
             return "";

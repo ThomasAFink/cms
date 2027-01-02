@@ -3,6 +3,7 @@ package io.github.thomasa.refarchcms.backend.setup;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -34,6 +35,7 @@ class KeycloakSetupNonceLiveTest {
 
         final String username = "nonce-live-" + UUID.randomUUID();
         final String nonce = UUID.randomUUID().toString();
+        declareSetupNonceAttribute(client, token);
         client.post()
                 .uri("http://keycloak:8100/auth/admin/realms/local_realm/users")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -73,6 +75,39 @@ class KeycloakSetupNonceLiveTest {
                         .toBodilessEntity();
             }
         }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void declareSetupNonceAttribute(final RestClient client, final String token) {
+        final Map<String, Object> profile = client.get()
+                .uri("http://keycloak:8100/auth/admin/realms/local_realm/users/profile")
+                .header("Authorization", "Bearer " + token)
+                .retrieve()
+                .body(MAP_TYPE);
+        if (profile == null || !(profile.get("attributes") instanceof List<?> attributes)) {
+            throw new RestClientException("Keycloak user profile was not found");
+        }
+        final boolean declared = attributes.stream()
+                .filter(Map.class::isInstance)
+                .map(attribute -> (Map<String, Object>) attribute)
+                .anyMatch(attribute -> "cmsSetupNonce".equals(attribute.get("name")));
+        if (declared) {
+            return;
+        }
+        final List<Object> updated = new ArrayList<>(attributes);
+        updated.add(Map.of(
+                "name", "cmsSetupNonce",
+                "displayName", "CMS setup nonce",
+                "multivalued", true,
+                "permissions", Map.of("view", List.of("admin"), "edit", List.of("admin"))));
+        profile.put("attributes", updated);
+        client.put()
+                .uri("http://keycloak:8100/auth/admin/realms/local_realm/users/profile")
+                .contentType(MediaType.APPLICATION_JSON)
+                .header("Authorization", "Bearer " + token)
+                .body(profile)
+                .retrieve()
+                .toBodilessEntity();
     }
 
     private static String adminToken(final RestClient client) {

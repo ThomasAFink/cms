@@ -48,9 +48,15 @@ describe("checkReaderSession", () => {
       checkReaderSession({
         server: true,
         incoming: { cookie: "SESSION=abc" },
-        fetchRaw: fetchStatus({
-          "http://localhost:8083/api/sso/userinfo": 200,
-        }),
+        fetchRaw: async (url, options) => {
+          if (
+            url === "http://localhost:8083/api/sso/userinfo" &&
+            options.headers?.cookie === "SESSION=abc"
+          ) {
+            return { status: 200 }
+          }
+          return { status: 401 }
+        },
         apiBase: "http://localhost:8083",
         ssoUserinfoUrl: "http://keycloak/userinfo",
       }),

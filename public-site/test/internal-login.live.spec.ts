@@ -91,6 +91,28 @@ async function loginAsReader() {
   return jar
 }
 
+function currentDeploymentProfile(): "PUBLIC" | "INTERNAL" {
+  const profile = execFileSync(
+    "docker",
+    [
+      "exec",
+      "refarch-stack-postgres-1",
+      "psql",
+      "-U",
+      "admin",
+      "-d",
+      "postgres",
+      "-tAc",
+      `select deployment_profile from site_settings where id = '${SETTINGS_ID}'`,
+    ],
+    { encoding: "utf8", stdio: "pipe" },
+  ).trim()
+  if (profile !== "PUBLIC" && profile !== "INTERNAL") {
+    throw new Error(`Unexpected deployment profile ${profile}`)
+  }
+  return profile
+}
+
 function setDeploymentProfile(profile: "PUBLIC" | "INTERNAL") {
   execFileSync(
     "docker",
@@ -119,6 +141,7 @@ describe.skipIf(!live)("INTERNAL gateway login", () => {
     })
     expect(profile.status).toBe(200)
 
+    const originalProfile = currentDeploymentProfile()
     setDeploymentProfile("INTERNAL")
     try {
       const anonymous = await fetch(`${GATEWAY}/`, {
@@ -139,7 +162,7 @@ describe.skipIf(!live)("INTERNAL gateway login", () => {
       })
       expect(about.status).toBe(200)
     } finally {
-      setDeploymentProfile("PUBLIC")
+      setDeploymentProfile(originalProfile)
     }
   })
 })
