@@ -2,9 +2,11 @@ package io.github.thomasa.refarchcms.backend.setup;
 
 import jakarta.annotation.PostConstruct;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
 import org.springframework.boot.http.client.HttpClientSettings;
 import org.springframework.context.annotation.Profile;
@@ -37,6 +39,7 @@ public class RestKeycloakAdminClient implements KeycloakAdminClient {
     private static final String AUTHORIZATION = "Authorization";
     private static final String BEARER = "Bearer ";
     /* package */ static final String SETUP_NONCE_ATTRIBUTE = "cmsSetupNonce";
+    private static final String ATTRIBUTES = "attributes";
 
     private final KeycloakAdminProperties properties;
     private final RestClient.Builder restClientBuilder;
@@ -44,6 +47,7 @@ public class RestKeycloakAdminClient implements KeycloakAdminClient {
     private final Environment environment;
     private final SetupProvisioningStore provisioningStore;
 
+    @Autowired
     public RestKeycloakAdminClient(final KeycloakAdminProperties properties, final RestClient.Builder restClientBuilder,
             final ClientHttpRequestFactoryBuilder<?> requestFactoryBuilder, final Environment environment,
             final SetupProvisioningStore provisioningStore) {
@@ -73,6 +77,7 @@ public class RestKeycloakAdminClient implements KeycloakAdminClient {
     public String createAdminUser(final String username, final String email, final String password) {
         final RestClient client = client();
         final String token = adminToken(client);
+        ensureSetupNonceAttribute(client, token);
         final String nonce = provisioningStore.nonceFor(username);
 
         String userId = null;
@@ -120,6 +125,40 @@ public class RestKeycloakAdminClient implements KeycloakAdminClient {
         }
     }
 
+    /// Keycloak 26 drops undeclared user attributes, so the setup nonce must be on the realm profile.
+    @SuppressWarnings("unchecked")
+    private void ensureSetupNonceAttribute(final RestClient client, final String token) {
+        final Map<String, Object> profile = client.get()
+                .uri(properties.getUrl() + "/auth/admin/realms/{realm}/users/profile", properties.getRealm())
+                .header(AUTHORIZATION, BEARER + token)
+                .retrieve()
+                .body(MAP_TYPE);
+        if (profile == null || !(profile.get(ATTRIBUTES) instanceof List<?> attributes)) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Keycloak user profile was not found");
+        }
+        final boolean declared = attributes.stream()
+                .filter(Map.class::isInstance)
+                .map(attribute -> (Map<String, Object>) attribute)
+                .anyMatch(attribute -> SETUP_NONCE_ATTRIBUTE.equals(attribute.get("name")));
+        if (declared) {
+            return;
+        }
+        final List<Object> updated = new ArrayList<>(attributes);
+        updated.add(Map.of(
+                "name", SETUP_NONCE_ATTRIBUTE,
+                "displayName", "CMS setup nonce",
+                "multivalued", true,
+                "permissions", Map.of("view", List.of("admin"), "edit", List.of("admin"))));
+        profile.put(ATTRIBUTES, updated);
+        client.put()
+                .uri(properties.getUrl() + "/auth/admin/realms/{realm}/users/profile", properties.getRealm())
+                .contentType(MediaType.APPLICATION_JSON)
+                .header(AUTHORIZATION, BEARER + token)
+                .body(profile)
+                .retrieve()
+                .toBodilessEntity();
+    }
+
     /// Removes a user this setup call created so a later retry can reuse the username.
     private void deleteCreatedUser(final RestClient client, final String token, final String username,
             final String knownUserId) {
@@ -146,7 +185,7 @@ public class RestKeycloakAdminClient implements KeycloakAdminClient {
                             "email", email,
                             "enabled", true,
                             "emailVerified", true,
-                            "attributes", Map.of(SETUP_NONCE_ATTRIBUTE, List.of(nonce))))
+                            ATTRIBUTES, Map.of(SETUP_NONCE_ATTRIBUTE, List.of(nonce))))
                     .retrieve()
                     .toBodilessEntity();
             return true;
@@ -172,7 +211,7 @@ public class RestKeycloakAdminClient implements KeycloakAdminClient {
             if (users == null || users.isEmpty()) {
                 return false;
             }
-            return nonceMatches(users.getFirst().get("attributes"), nonce);
+            return nonceMatches(users.getFirst().get(ATTRIBUTES), nonce);
         } catch (final RuntimeException exception) {
             log.debug("Could not read the Keycloak setup nonce for {}.", username, exception);
             return false;

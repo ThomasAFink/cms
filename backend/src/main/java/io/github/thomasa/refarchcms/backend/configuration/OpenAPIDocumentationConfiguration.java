@@ -3,8 +3,10 @@ package io.github.thomasa.refarchcms.backend.configuration;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -31,5 +33,24 @@ public class OpenAPIDocumentationConfiguration {
                                 .type(SecurityScheme.Type.HTTP)
                                 .scheme("bearer")
                                 .bearerFormat("JWT")));
+    }
+
+    /// OpenAPI 3.0 cannot list null in an enum, so a pre-install null profile is documented without
+    /// that enum.
+    @Bean
+    public OpenApiCustomizer nullableSetupProfileCustomizer() {
+        return openApi -> {
+            if (openApi.getComponents() == null || openApi.getComponents().getSchemas() == null) {
+                return;
+            }
+            final Schema<?> status = openApi.getComponents().getSchemas().get("SetupStatusResponseDTO");
+            if (status == null || status.getProperties() == null) {
+                return;
+            }
+            final Schema<?> profile = status.getProperties().get("deploymentProfile");
+            if (profile != null) {
+                profile.setEnum(null);
+            }
+        };
     }
 }

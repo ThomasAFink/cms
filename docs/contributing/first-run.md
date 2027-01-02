@@ -17,7 +17,7 @@ The form collects:
 
 On submit, `POST /api/public/setup` creates the Keycloak user, sets the password, assigns the CMS `admin` role, and saves the settings. A second submit returns `409`. After setup, `/admin` uses the normal gateway login. Sign in with the username and password just created.
 
-The installer uses the local Keycloak bootstrap admin only while setup is open. Those credentials stay in backend configuration under `cms.setup.keycloak`.
+The installer uses the local Keycloak bootstrap admin only while setup is open. Those credentials stay in backend configuration under `cms.setup.keycloak`. Before creating the first admin, setup declares the admin-only Keycloak user attribute `cmsSetupNonce` so a retry can recover a user if the create response is lost.
 
 An upgrade from an existing CMS database keeps setup locked, including when `user_profile` has no rows. The upgrade lock is recorded before Flyway runs, so a restart still keeps setup locked. A new empty database still opens the wizard, including if the first startup stops before `site_settings` exists.
 

@@ -459,9 +459,6 @@ components:
         deploymentProfile:
           type: string
           nullable: true
-          enum:
-          - PUBLIC
-          - INTERNAL
         themeId:
           type: string
           nullable: true

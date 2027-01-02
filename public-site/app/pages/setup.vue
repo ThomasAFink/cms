@@ -86,7 +86,9 @@ async function submit() {
           {{ theme.name }}: {{ theme.description }}
         </label>
       </fieldset>
-      <p v-if="errorMessage" class="setup-error">{{ errorMessage }}</p>
+      <p v-if="errorMessage" class="setup-error" role="alert">
+        {{ errorMessage }}
+      </p>
       <button type="submit" :disabled="saving">Finish setup</button>
     </form>
   </section>

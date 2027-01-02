@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -38,6 +39,7 @@ class RestKeycloakAdminClientTest {
             DockerImageName.parse(TestUtils.getImageFromDockerCompose("postgres")));
 
     private HttpServer keycloak;
+    private ExecutorService keycloakExecutor;
     private final AtomicInteger createCalls = new AtomicInteger();
     private final AtomicReference<String> createdNonce = new AtomicReference<>();
     private final AtomicReference<String> retryNonce = new AtomicReference<>();
@@ -50,7 +52,8 @@ class RestKeycloakAdminClientTest {
         retryNonce.set(null);
         failNextLookup = false;
         keycloak = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        keycloak.setExecutor(Executors.newCachedThreadPool());
+        keycloakExecutor = Executors.newCachedThreadPool();
+        keycloak.setExecutor(keycloakExecutor);
         keycloak.createContext("/", this::handle);
         keycloak.start();
     }
@@ -59,6 +62,9 @@ class RestKeycloakAdminClientTest {
     void tearDown() {
         if (keycloak != null) {
             keycloak.stop(0);
+        }
+        if (keycloakExecutor != null) {
+            keycloakExecutor.shutdownNow();
         }
     }
 
@@ -104,6 +110,15 @@ class RestKeycloakAdminClientTest {
         final String path = exchange.getRequestURI().getPath();
         if (path.endsWith("/protocol/openid-connect/token")) {
             write(exchange, 200, "{\"access_token\":\"token\"}");
+            return;
+        }
+        if (path.endsWith("/users/profile")) {
+            if ("PUT".equals(exchange.getRequestMethod())) {
+                write(exchange, 204, "");
+                return;
+            }
+            write(exchange, 200,
+                    "{\"attributes\":[{\"name\":\"username\"}],\"unmanagedAttributePolicy\":null}");
             return;
         }
         if ("POST".equals(exchange.getRequestMethod()) && path.endsWith("/users")) {

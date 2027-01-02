@@ -8,17 +8,18 @@ import io.github.thomasa.refarchcms.backend.userprofile.UserProfile;
 import io.github.thomasa.refarchcms.backend.userprofile.UserProfileRepository;
 import java.time.Instant;
 import java.util.UUID;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
-@RequiredArgsConstructor
 @Slf4j
 public class SetupService {
 
@@ -27,6 +28,17 @@ public class SetupService {
     private final SiteSettingsRepository siteSettingsRepository;
     private final UserProfileRepository userProfileRepository;
     private final KeycloakAdminClient keycloakAdminClient;
+    private final TransactionTemplate cleanupTransaction;
+
+    public SetupService(final SiteSettingsRepository siteSettingsRepository,
+            final UserProfileRepository userProfileRepository, final KeycloakAdminClient keycloakAdminClient,
+            final PlatformTransactionManager transactionManager) {
+        this.siteSettingsRepository = siteSettingsRepository;
+        this.userProfileRepository = userProfileRepository;
+        this.keycloakAdminClient = keycloakAdminClient;
+        this.cleanupTransaction = new TransactionTemplate(transactionManager);
+        this.cleanupTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+    }
 
     @Transactional(readOnly = true)
     public SetupStatusResponseDTO getStatus() {
@@ -86,7 +98,13 @@ public class SetupService {
 
     private void deleteCreatedAdmin(final String subject) {
         try {
-            keycloakAdminClient.deleteAdminUser(subject);
+            cleanupTransaction.executeWithoutResult(status -> {
+                siteSettingsRepository.findLockedById(SETTINGS_ID);
+                if (userProfileRepository.findByKeycloakSubject(subject).isPresent()) {
+                    return;
+                }
+                keycloakAdminClient.deleteAdminUser(subject);
+            });
         } catch (final RuntimeException exception) {
             log.warn("Could not delete the incomplete Keycloak setup user {}.", subject, exception);
         }

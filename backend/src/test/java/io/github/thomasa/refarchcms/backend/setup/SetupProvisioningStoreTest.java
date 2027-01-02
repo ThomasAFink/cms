@@ -3,6 +3,7 @@ package io.github.thomasa.refarchcms.backend.setup;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.thomasa.refarchcms.backend.TestUtils;
+import java.util.concurrent.atomic.AtomicReference;
 import javax.sql.DataSource;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
@@ -31,18 +32,19 @@ class SetupProvisioningStoreTest {
         final DataSourceTransactionManager transactionManager = new DataSourceTransactionManager(dataSource);
         final SetupProvisioningStore store = new SetupProvisioningStore(dataSource, transactionManager);
         final TransactionTemplate outer = new TransactionTemplate(transactionManager);
+        final AtomicReference<String> originalNonce = new AtomicReference<>();
 
         outer.executeWithoutResult(status -> {
-            store.nonceFor("setupadmin");
+            originalNonce.set(store.nonceFor("setupadmin"));
             status.setRollbackOnly();
         });
 
         final JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
+        assertThat(originalNonce.get()).isNotBlank();
         assertThat(jdbcTemplate.queryForObject(
                 "select nonce from setup_admin_provisioning where username = ?", String.class, "setupadmin"))
-                .isNotBlank();
-        assertThat(store.nonceFor("setupadmin")).isEqualTo(jdbcTemplate.queryForObject(
-                "select nonce from setup_admin_provisioning where username = ?", String.class, "setupadmin"));
+                .isEqualTo(originalNonce.get());
+        assertThat(store.nonceFor("setupadmin")).isEqualTo(originalNonce.get());
     }
 
     private static DataSource dataSource() {

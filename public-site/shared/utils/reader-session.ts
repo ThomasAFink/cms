@@ -7,6 +7,7 @@ async function userinfoOk(
     const response = await fetchRaw(url, {
       redirect: "manual",
       headers,
+      timeout: 5000,
     })
     return response.status === 200
   } catch {
@@ -25,6 +26,7 @@ export interface ReaderSessionFetch {
     options: {
       redirect: "manual"
       headers?: Record<string, string>
+      timeout: number
     },
   ): Promise<{ status: number }>
 }
