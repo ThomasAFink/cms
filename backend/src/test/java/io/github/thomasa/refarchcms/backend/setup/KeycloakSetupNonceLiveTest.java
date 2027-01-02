@@ -44,18 +44,18 @@ class KeycloakSetupNonceLiveTest {
         final String username = "nonce-live-" + UUID.randomUUID();
         final String nonce = UUID.randomUUID().toString();
         declareSetupNonceAttribute(client, token);
-        client.post()
-                .uri("http://keycloak:8100/auth/admin/realms/local_realm/users")
-                .contentType(MediaType.APPLICATION_JSON)
-                .header("Authorization", "Bearer " + token)
-                .body(Map.of(
-                        "username", username,
-                        "enabled", true,
-                        "attributes", Map.of("cmsSetupNonce", List.of(nonce))))
-                .retrieve()
-                .toBodilessEntity();
-
         try {
+            client.post()
+                    .uri("http://keycloak:8100/auth/admin/realms/local_realm/users")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .header("Authorization", "Bearer " + token)
+                    .body(Map.of(
+                            "username", username,
+                            "enabled", true,
+                            "attributes", Map.of("cmsSetupNonce", List.of(nonce))))
+                    .retrieve()
+                    .toBodilessEntity();
+
             final List<Map<String, Object>> users = client.get()
                     .uri("http://keycloak:8100/auth/admin/realms/local_realm/users?username={username}&exact=true",
                             username)

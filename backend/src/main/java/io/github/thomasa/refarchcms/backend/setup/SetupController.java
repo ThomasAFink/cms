@@ -6,6 +6,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -30,8 +32,11 @@ public class SetupController {
 
     /// Completes first-run setup, creates the Keycloak admin, and locks the wizard.
     @PostMapping("/setup")
-    @ResponseStatus(HttpStatus.OK)
-    public SetupStatusResponseDTO completeSetup(@Valid @RequestBody final SetupRequestDTO request) {
-        return setupService.complete(request);
+    public ResponseEntity<SetupStatusResponseDTO> completeSetup(@Valid @RequestBody final SetupRequestDTO request,
+            final BindingResult bindingResult) {
+        if (bindingResult.hasErrors()) {
+            return ResponseEntity.badRequest().build();
+        }
+        return ResponseEntity.ok(setupService.complete(request));
     }
 }

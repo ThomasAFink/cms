@@ -13,9 +13,12 @@ import io.github.thomasa.refarchcms.backend.userprofile.UserProfileRepository;
 import java.net.URI;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -136,6 +139,25 @@ class SetupIntegrationTest {
         assertThat(keycloakAdminClient.calls()).containsExactly(
                 new RecordingKeycloakAdminClient.Call(
                         "encodedadmin", "encodedadmin@local.cms", decomposedPassword));
+    }
+
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void givenShortAdminPassword_thenRejectWithoutLoggingPassword(final CapturedOutput output) {
+        final SetupRequestDTO request = new SetupRequestDTO(
+                "News Desk", "en", DeploymentProfile.PUBLIC, "shortpass", "shortpass@local.cms",
+                "leakpw7", "starter");
+
+        restTestClient
+                .post()
+                .uri("/public/setup")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(request)
+                .exchange()
+                .expectStatus().isBadRequest();
+
+        assertThat(output.getAll()).doesNotContain("leakpw7");
+        assertThat(keycloakAdminClient.calls()).isEmpty();
     }
 
     @Test
