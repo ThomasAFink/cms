@@ -3,11 +3,14 @@ package io.github.thomasa.refarchcms.backend.setup;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
+import org.springframework.boot.http.client.HttpClientSettings;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.util.LinkedMultiValueMap;
@@ -24,7 +27,12 @@ class KeycloakSetupNonceLiveTest {
 
     @Test
     void givenDeclaredSetupNonce_thenKeycloakKeepsAttribute() {
-        final RestClient client = RestClient.create();
+        final RestClient client = RestClient.builder()
+                .requestFactory(ClientHttpRequestFactoryBuilder.detect().build(
+                        HttpClientSettings.defaults()
+                                .withConnectTimeout(Duration.ofSeconds(5))
+                                .withReadTimeout(Duration.ofSeconds(10))))
+                .build();
         final String token;
         try {
             token = adminToken(client);

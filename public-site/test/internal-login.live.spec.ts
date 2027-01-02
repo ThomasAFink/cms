@@ -29,14 +29,18 @@ class CookieJar {
 }
 
 async function stackAvailable() {
+  let response: Response
   try {
-    const response = await fetch(`${GATEWAY}/api/public/setup`, {
+    response = await fetch(`${GATEWAY}/api/public/setup`, {
       signal: AbortSignal.timeout(2000),
     })
-    return response.ok
   } catch {
     return false
   }
+  if (!response.ok) {
+    throw new Error(`Setup probe failed with ${response.status}`)
+  }
+  return true
 }
 
 async function request(

@@ -19,13 +19,13 @@ On submit, `POST /api/public/setup` creates the Keycloak user, sets the password
 
 The installer uses the local Keycloak bootstrap admin only while setup is open. Those credentials stay in backend configuration under `cms.setup.keycloak`. Before creating the first admin, setup declares the admin-only Keycloak user attribute `cmsSetupNonce` so a retry can recover a user if the create response is lost.
 
-An upgrade from an existing CMS database keeps setup locked, including when `user_profile` has no rows. The upgrade lock is recorded before Flyway runs, so a restart still keeps setup locked. A new empty database still opens the wizard, including if the first startup stops before `site_settings` exists.
+An upgrade from an existing CMS database keeps setup locked, including a V001 schema that has Flyway history and no `user_profile` table, and including when `user_profile` has no rows. The upgrade lock is recorded before Flyway runs, so a restart still keeps setup locked. A new empty database still opens the wizard, including if the first startup stops before `site_settings` exists.
 
 ## Public and internal profiles
 
 A public install serves reader pages without login.
 
-An internal install asks for login before showing site pages, including Nuxt Content data routes such as `/__nuxt_content/**`. Browser requests validate the gateway session cookie. Server requests through the gateway validate the relayed bearer token against Keycloak userinfo. Staff admin login works in both profiles. Corporate SSO is added later in Keycloak. See [identity and login](./identity.md).
+An internal install asks for login before showing site pages, including Nuxt Content data routes such as `/__nuxt_content/**`. Browser requests validate the gateway session cookie. Server requests through the gateway validate the relayed bearer token against Keycloak userinfo. INTERNAL installs do not keep Nuxt Content dumps in browser `localStorage`. Staff admin login works in both profiles. Corporate SSO is added later in Keycloak. See [identity and login](./identity.md).
 
 With the local stack running, `cd public-site && npm test` signs in as `reader` and opens INTERNAL `/` and `/about`. That live check is skipped when the gateway is not reachable.
 

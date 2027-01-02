@@ -5,7 +5,7 @@ import org.flywaydb.core.Flyway;
 import org.springframework.boot.flyway.autoconfigure.FlywayMigrationStrategy;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/// Locks first-run setup when this process upgrades a CMS database that already had local profiles.
+/// Locks first-run setup when this process upgrades a CMS database that already has Flyway history.
 public class ExistingInstallMigrationStrategy implements FlywayMigrationStrategy {
 
     /* package */ static final String LOCK_TABLE = "existing_install_lock";
@@ -100,7 +100,7 @@ public class ExistingInstallMigrationStrategy implements FlywayMigrationStrategy
     /// Records the upgrade before Flyway so a restart still locks setup if the process
     /// stops mid-upgrade.
     /* package */ void rememberExistingInstall() {
-        if (tableExists("user_profile") && !tableExists("site_settings") && !freshInstallRecorded()) {
+        if (tableExists("flyway_schema_history") && !tableExists("site_settings") && !freshInstallRecorded()) {
             jdbcTemplate.execute(CREATE_LOCK_TABLE);
             jdbcTemplate.update(RECORD_LOCK);
         }

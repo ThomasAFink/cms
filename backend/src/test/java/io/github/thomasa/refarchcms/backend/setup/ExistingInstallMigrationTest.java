@@ -22,6 +22,17 @@ class ExistingInstallMigrationTest {
             DockerImageName.parse(TestUtils.getImageFromDockerCompose("postgres")));
 
     @Test
+    void givenExistingFirstSchema_thenLockSetup() {
+        final DataSource dataSource = dataSource();
+        migrateTo(dataSource, "001");
+
+        new ExistingInstallMigrationStrategy(dataSource).migrate(flyway(dataSource, null));
+
+        final JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
+        assertThat(jdbcTemplate.queryForObject("select installed from site_settings", Boolean.class)).isTrue();
+    }
+
+    @Test
     void givenExistingUserProfileTableWithoutRows_thenLockSetup() {
         final DataSource dataSource = dataSource();
         migrateTo(dataSource, "003");

@@ -1,16 +1,19 @@
 package io.github.thomasa.refarchcms.backend.setup;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.thomasa.refarchcms.backend.TestUtils;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.sql.DataSource;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.server.ResponseStatusException;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -61,6 +64,20 @@ class SetupProvisioningStoreTest {
 
         assertThat(store.nonceFor("setupadmin")).isEqualTo(nonce);
         assertThat(store.nonceFor("otheradmin")).isNotEqualTo(nonce);
+    }
+
+    @Test
+    void givenLowercaseUsernameExpansion_thenRejectOversizedKey() {
+        final DataSource dataSource = dataSource();
+        Flyway.configure().dataSource(dataSource).locations("classpath:db/migration/schema").load().migrate();
+
+        final SetupProvisioningStore store = new SetupProvisioningStore(
+                dataSource, new DataSourceTransactionManager(dataSource));
+
+        assertThatThrownBy(() -> store.nonceFor("\u0130".repeat(128)))
+                .isInstanceOf(ResponseStatusException.class)
+                .extracting(exception -> ((ResponseStatusException) exception).getStatusCode())
+                .isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
     private static DataSource dataSource() {
