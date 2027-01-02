@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.github.thomasa.refarchcms.backend.TestSecurityConfiguration;
 import io.github.thomasa.refarchcms.backend.TestUtils;
 import io.github.thomasa.refarchcms.backend.dashboard.dto.DashboardResponseDTO;
+import io.github.thomasa.refarchcms.backend.setup.RecordingKeycloakAdminClient;
 import io.github.thomasa.refarchcms.backend.sitesettings.DeploymentProfile;
 import io.github.thomasa.refarchcms.backend.sitesettings.SiteSettings;
 import io.github.thomasa.refarchcms.backend.sitesettings.SiteSettingsRepository;
@@ -46,6 +47,9 @@ class DashboardIntegrationTest {
     @Autowired
     private UserProfileRepository userProfileRepository;
 
+    @Autowired
+    private RecordingKeycloakAdminClient keycloakAdminClient;
+
     @Container
     @ServiceConnection
     @SuppressWarnings("unused")
@@ -70,6 +74,8 @@ class DashboardIntegrationTest {
         admin.setEmail("setupadmin@local.cms");
         admin.setDisplayName("setupadmin");
         userProfileRepository.save(admin);
+        keycloakAdminClient.reset();
+        keycloakAdminClient.setAdminExists(true);
     }
 
     @ParameterizedTest
@@ -132,5 +138,22 @@ class DashboardIntegrationTest {
                     assertThat(dashboard.setupHealth().themeSelected()).isFalse();
                     assertThat(dashboard.setupHealth().adminExists()).isTrue();
                 });
+    }
+
+    @Test
+    void givenEditorProfileWithoutAdminRole_thenReportMissingAdmin() {
+        userProfileRepository.deleteAll();
+        keycloakAdminClient.setAdminExists(false);
+
+        restTestClient
+                .get()
+                .uri("/dashboard")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer editor")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(DashboardResponseDTO.class)
+                .value(dashboard -> assertThat(dashboard.setupHealth().adminExists()).isFalse());
+
+        assertThat(userProfileRepository.findByKeycloakSubject("editor-subject")).isPresent();
     }
 }

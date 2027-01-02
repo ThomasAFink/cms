@@ -10,4 +10,7 @@ public interface KeycloakAdminClient {
 
     /// Deletes a Keycloak user created by a failed first-run attempt.
     void deleteAdminUser(String subject);
+
+    /// Returns whether at least one Keycloak user currently holds the CMS `admin` client role.
+    boolean hasAdminUser();
 }

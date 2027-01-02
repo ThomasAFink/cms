@@ -8,6 +8,7 @@ public class RecordingKeycloakAdminClient implements KeycloakAdminClient {
 
     private final List<Call> calls = new ArrayList<>();
     private final List<String> deletedSubjects = new ArrayList<>();
+    private boolean adminExists = true;
 
     @Override
     public String createAdminUser(final String username, final String email, final String password) {
@@ -20,9 +21,19 @@ public class RecordingKeycloakAdminClient implements KeycloakAdminClient {
         deletedSubjects.add(subject);
     }
 
+    @Override
+    public boolean hasAdminUser() {
+        return adminExists;
+    }
+
+    public void setAdminExists(final boolean adminExists) {
+        this.adminExists = adminExists;
+    }
+
     public void reset() {
         calls.clear();
         deletedSubjects.clear();
+        adminExists = true;
     }
 
     public List<Call> calls() {

@@ -222,6 +222,15 @@ const profileLabel = computed(() => {
 });
 
 onMounted(async () => {
+  await Promise.all([
+    loadGatewayHealth(),
+    loadBackendHealth(),
+    loadStaffProfile(),
+    loadDashboard(),
+  ]);
+});
+
+async function loadGatewayHealth() {
   try {
     const content = await checkHealth();
     apiGwStatus.value = content.status;
@@ -232,7 +241,9 @@ onMounted(async () => {
       color: STATUS_INDICATORS.ERROR,
     });
   }
+}
 
+async function loadBackendHealth() {
   try {
     const content = await ApiFactory.getInstance(ActuatorApi).health();
     backendStatus.value = (content as HealthState).status;
@@ -243,7 +254,9 @@ onMounted(async () => {
       color: STATUS_INDICATORS.ERROR,
     });
   }
+}
 
+async function loadStaffProfile() {
   try {
     const profile = await ApiFactory.getInstance(
       UserProfileControllerApi
@@ -256,7 +269,9 @@ onMounted(async () => {
       color: STATUS_INDICATORS.ERROR,
     });
   }
+}
 
+async function loadDashboard() {
   try {
     dashboard.value = await ApiFactory.getInstance(
       DashboardControllerApi
@@ -268,7 +283,7 @@ onMounted(async () => {
       color: STATUS_INDICATORS.ERROR,
     });
   }
-});
+}
 
 function statusColor(status: string) {
   return status === "UP" ? "text-success" : "text-error";
