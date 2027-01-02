@@ -47,6 +47,19 @@ class SetupProvisioningStoreTest {
         assertThat(store.nonceFor("setupadmin")).isEqualTo(originalNonce.get());
     }
 
+    @Test
+    void givenCaseVariantUsernames_thenShareProvisioningNonce() {
+        final DataSource dataSource = dataSource();
+        Flyway.configure().dataSource(dataSource).locations("classpath:db/migration/schema").load().migrate();
+
+        final SetupProvisioningStore store = new SetupProvisioningStore(
+                dataSource, new DataSourceTransactionManager(dataSource));
+        final String nonce = store.nonceFor("SetupAdmin");
+
+        assertThat(store.nonceFor("setupadmin")).isEqualTo(nonce);
+        assertThat(store.nonceFor("otheradmin")).isNotEqualTo(nonce);
+    }
+
     private static DataSource dataSource() {
         return new DriverManagerDataSource(
                 POSTGRE_SQL_CONTAINER.getJdbcUrl(),

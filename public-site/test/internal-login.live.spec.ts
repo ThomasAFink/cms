@@ -138,6 +138,7 @@ describe.skipIf(!live)("INTERNAL gateway login", () => {
     const jar = await loginAsReader()
     const profile = await fetch(`${GATEWAY}/api/profile`, {
       headers: { Cookie: jar.header() },
+      signal: AbortSignal.timeout(4000),
     })
     expect(profile.status).toBe(200)
 
@@ -147,22 +148,25 @@ describe.skipIf(!live)("INTERNAL gateway login", () => {
       const anonymous = await fetch(`${GATEWAY}/`, {
         headers: { Accept: "text/html" },
         redirect: "manual",
+        signal: AbortSignal.timeout(4000),
       })
       expect(anonymous.status).toBe(302)
 
       const home = await fetch(`${GATEWAY}/`, {
         headers: { Accept: "text/html", Cookie: jar.header() },
         redirect: "manual",
+        signal: AbortSignal.timeout(4000),
       })
       expect(home.status).toBe(200)
 
       const about = await fetch(`${GATEWAY}/about`, {
         headers: { Accept: "text/html", Cookie: jar.header() },
         redirect: "manual",
+        signal: AbortSignal.timeout(4000),
       })
       expect(about.status).toBe(200)
     } finally {
       setDeploymentProfile(originalProfile)
     }
-  })
+  }, 20_000)
 })

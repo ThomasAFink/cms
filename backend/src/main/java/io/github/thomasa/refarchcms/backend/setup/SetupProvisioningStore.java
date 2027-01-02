@@ -1,6 +1,7 @@
 package io.github.thomasa.refarchcms.backend.setup;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.UUID;
 import javax.sql.DataSource;
@@ -27,7 +28,8 @@ public class SetupProvisioningStore {
     }
 
     public String nonceFor(final String username) {
-        return Objects.requireNonNull(transactionTemplate.execute(status -> persistNonce(username)));
+        final String key = username.toLowerCase(Locale.ROOT);
+        return Objects.requireNonNull(transactionTemplate.execute(status -> persistNonce(key)));
     }
 
     private String persistNonce(final String username) {
