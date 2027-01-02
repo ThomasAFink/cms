@@ -25,6 +25,7 @@ public final class Authorities {
 
     public static final String PROFILE_READ = HAS_CMS_ROLE;
     public static final String PROFILE_STAFF = HAS_STAFF_ROLE;
+    public static final String DASHBOARD_READ = HAS_STAFF_ROLE;
 
     private Authorities() {
         throw new UnsupportedOperationException("This is a utility class and cannot be instantiated");

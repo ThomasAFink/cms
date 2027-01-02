@@ -19,6 +19,8 @@ On submit, `POST /api/public/setup` creates the Keycloak user, sets the password
 
 The installer uses the local Keycloak bootstrap admin only while setup is open. Those credentials stay in backend configuration under `cms.setup.keycloak`. Before creating the first admin, setup declares the admin-only Keycloak user attribute `cmsSetupNonce` so a retry can recover a user if the create response is lost.
 
+After setup, the dashboard checks whether a CMS admin still exists with a separate read-only service account under `cms.dashboard.keycloak`. That client can read client and user membership and cannot create users or reset passwords. If the lookup fails, the dashboard still loads and reports the admin status as unknown.
+
 An upgrade from an existing CMS database keeps setup locked, including a V001 schema that has Flyway history and no `user_profile` table, and including when `user_profile` has no rows. The upgrade lock is recorded before Flyway runs, so a restart still keeps setup locked. A new empty database still opens the wizard, including if the first startup stops before `site_settings` exists.
 
 ## Public and internal profiles

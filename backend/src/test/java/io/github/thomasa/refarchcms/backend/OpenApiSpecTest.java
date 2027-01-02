@@ -14,10 +14,12 @@ class OpenApiSpecTest {
 
         assertThat(spec)
                 .contains("title: refarch-cms-backend")
+                .contains("  /dashboard:")
                 .contains("  /profile:")
                 .contains("  /profile/staff:")
                 .contains("  /public/pages:")
                 .contains("  /public/setup:")
+                .contains("DashboardResponseDTO")
                 .contains("PublishedPageResponseDTO")
                 .contains("SetupStatusResponseDTO")
                 .contains("UserProfileResponseDTO");

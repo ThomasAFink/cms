@@ -36,4 +36,5 @@ The wizard runs only while the CMS is uninstalled. A lock prevents a second admi
 - A new install is usable without hand-editing Keycloak or theme files
 - Bundled themes must include at least one basic theme that works on mobile
 - The installer needs a confidential Keycloak admin client or bootstrap credentials available only during setup
+- After setup, dashboard admin-health checks use a separate read-only Keycloak service account
 - Corporate SSO can be connected after the first admin exists

@@ -43,14 +43,18 @@ public class OpenAPIDocumentationConfiguration {
             if (openApi.getComponents() == null || openApi.getComponents().getSchemas() == null) {
                 return;
             }
-            final Schema<?> status = openApi.getComponents().getSchemas().get("SetupStatusResponseDTO");
-            if (status == null || status.getProperties() == null) {
-                return;
-            }
-            final Schema<?> profile = status.getProperties().get("deploymentProfile");
-            if (profile != null) {
-                profile.setEnum(null);
-            }
+            removeNullProfileEnum(openApi.getComponents().getSchemas().get("SetupStatusResponseDTO"));
+            removeNullProfileEnum(openApi.getComponents().getSchemas().get("DashboardResponseDTO"));
         };
+    }
+
+    private static void removeNullProfileEnum(final Schema<?> schema) {
+        if (schema == null || schema.getProperties() == null) {
+            return;
+        }
+        final Schema<?> profile = schema.getProperties().get("deploymentProfile");
+        if (profile != null) {
+            profile.setEnum(null);
+        }
     }
 }

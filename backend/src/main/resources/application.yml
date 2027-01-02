@@ -101,6 +101,13 @@ cms:
       client-id: ${sso.client:local}
       admin-username: admin
       admin-password: admin
+  dashboard:
+    keycloak:
+      url: ${cms.setup.keycloak.url}
+      realm: ${cms.setup.keycloak.realm}
+      cms-client-id: ${cms.setup.keycloak.client-id}
+      client-id: cms-backend
+      client-secret: cms_backend_secret
 
 info:
   application:
