@@ -71,6 +71,7 @@ npm run dev
 
 Open the public site at `http://localhost:8083`.
 Open the admin through the gateway at `http://localhost:8083/admin`.
+Local testdata marks the CMS as installed. To open the first-run wizard, see [first-run setup](./first-run.md).
 Unauthenticated `/admin` requests redirect to the Keycloak username and password form.
 A successful staff login returns to the admin dashboard. A `reader` login cannot open editorial screens. Use Abmelden in the admin to end the Keycloak session. After logout the admin shows a signed-out screen. A new login starts from that screen.
 
@@ -94,7 +95,7 @@ Gateway, backend, admin, public site, and Keycloak should each print `200`. Post
 
 ## OpenAPI and Swagger UI
 
-With the backend running on the local profile, open `http://localhost:8086/swagger-ui/index.html`. The UI should list `/profile`, `/profile/staff`, and `/public/pages`. See [OpenAPI contract](./openapi.md).
+With the backend running on the local profile, open `http://localhost:8086/swagger-ui/index.html`. The UI should list `/profile`, `/profile/staff`, `/public/pages`, and `/public/setup`. See [OpenAPI contract](./openapi.md).
 
 ## Verify gateway routes
 
@@ -105,7 +106,9 @@ With the stack, backend, admin, and public site running:
 ```bash
 curl -sI http://localhost:8083/
 curl -sI http://localhost:8083/about
+curl -sI http://localhost:8083/setup
 curl -sI http://localhost:8083/api/public/pages
+curl -sI http://localhost:8083/api/public/setup
 curl -sI http://localhost:8083/admin
 curl -sI http://localhost:8083/admin/signed-out
 ```
@@ -113,6 +116,8 @@ curl -sI http://localhost:8083/admin/signed-out
 Expected results:
 
 - `/`, `/about`, and `/api/public/pages` return `200` without a session
+- `/setup` returns `302` to `/` while local testdata marks the CMS installed
+- `/api/public/setup` returns `200` without a session
 - `/admin` returns `302` to `/oauth2/authorization/sso`
 - `/admin/signed-out` returns `200` without a session
 - Following that login start URL continues to the Keycloak username and password form

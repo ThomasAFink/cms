@@ -42,6 +42,7 @@ export default defineConfig({
           { text: "Documentation site", link: "/contributing/docs" },
           { text: "Versioning", link: "/contributing/versioning" },
           { text: "Local setup", link: "/contributing/local-setup" },
+          { text: "First-run setup", link: "/contributing/first-run" },
           { text: "OpenAPI contract", link: "/contributing/openapi" },
           { text: "Identity and login", link: "/contributing/identity" },
           { text: "Code reviews", link: "/contributing/code-reviews" },

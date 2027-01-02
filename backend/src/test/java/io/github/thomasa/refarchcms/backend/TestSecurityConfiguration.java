@@ -1,12 +1,14 @@
 package io.github.thomasa.refarchcms.backend;
 
 import io.github.thomasa.refarchcms.backend.configuration.security.SecurityProperties;
+import io.github.thomasa.refarchcms.backend.setup.TestKeycloakAdminConfiguration;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.mockito.Mockito;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 
@@ -17,6 +19,7 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 ///
 /// e.g. `Authorization: "Bearer reader"` -> Role reader
 @TestConfiguration
+@Import(TestKeycloakAdminConfiguration.class)
 @RequiredArgsConstructor
 public class TestSecurityConfiguration {
 

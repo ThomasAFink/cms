@@ -17,7 +17,9 @@ class OpenApiSpecTest {
                 .contains("  /profile:")
                 .contains("  /profile/staff:")
                 .contains("  /public/pages:")
+                .contains("  /public/setup:")
                 .contains("PublishedPageResponseDTO")
+                .contains("SetupStatusResponseDTO")
                 .contains("UserProfileResponseDTO");
     }
 }
