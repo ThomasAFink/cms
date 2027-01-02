@@ -7,7 +7,13 @@ export default defineNuxtPlugin({
   async setup() {
     const status = await getSetupStatus().catch(() => null)
     if (status?.deploymentProfile !== "PUBLIC") {
-      disableInternalContentCache(window.localStorage)
+      let storage: Storage
+      try {
+        storage = window.localStorage
+      } catch {
+        return
+      }
+      disableInternalContentCache(storage)
     }
   },
 })
