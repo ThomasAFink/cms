@@ -21,7 +21,21 @@
       "intro": "Willkommen beim @:app.name.full von it{'@'}M",
       "apiGatewayStatus": "Das API-Gateway ist:",
       "backendStatus": "Das Backend ist:",
-      "signedInAs": "Angemeldet als:"
+      "signedInAs": "Angemeldet als:",
+      "siteStatus": "Website-Status",
+      "siteTitle": "Titel:",
+      "deploymentProfile": "Profil:",
+      "profilePublic": "Öffentlich",
+      "profileInternal": "Intern",
+      "unset": "Noch nicht gesetzt",
+      "setupHealth": "Einrichtungsstatus",
+      "themeSelected": "Design gewählt:",
+      "adminExists": "Administrator vorhanden:",
+      "pageCount": "Seiten",
+      "postCount": "Beiträge",
+      "commentCount": "Offene Kommentare",
+      "recentContent": "Zuletzt bearbeitet",
+      "recentEmpty": "Noch keine Seiten oder Beiträge vorhanden."
     },
     "pages": {
       "navText": "Seiten",

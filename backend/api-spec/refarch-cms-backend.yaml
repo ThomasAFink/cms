@@ -245,6 +245,26 @@ paths:
                 $ref: "#/components/schemas/UserProfileResponseDTO"
       security:
       - bearerAuth: []
+  /dashboard:
+    get:
+      tags:
+      - dashboard-controller
+      summary: "Returns the staff dashboard with site status, live counts, recent\
+        \ content, and setup health."
+      description: |-
+        Returns the staff dashboard with site status, live counts, recent content, and setup health.
+
+        Requires a staff CMS role. Readers are rejected.
+      operationId: getDashboard
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardResponseDTO"
+      security:
+      - bearerAuth: []
   /actuator:
     get:
       tags:
@@ -537,6 +557,58 @@ components:
           type: array
           items:
             type: string
+    DashboardCountsDTO:
+      type: object
+      properties:
+        pages:
+          type: integer
+          format: int64
+        posts:
+          type: integer
+          format: int64
+        pendingComments:
+          type: integer
+          format: int64
+      description: |-
+        Live editorial counts for the admin dashboard. Pages, posts, and comments stay at zero until those
+        modules store content.
+    DashboardRecentItemDTO:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+        title:
+          type: string
+      description: Recent page or post shown on the admin dashboard.
+    DashboardResponseDTO:
+      type: object
+      properties:
+        siteTitle:
+          type: string
+          nullable: true
+        deploymentProfile:
+          type: string
+          nullable: true
+        counts:
+          $ref: "#/components/schemas/DashboardCountsDTO"
+        recentContent:
+          type: array
+          items:
+            $ref: "#/components/schemas/DashboardRecentItemDTO"
+        setupHealth:
+          $ref: "#/components/schemas/DashboardSetupHealthDTO"
+      description: Staff dashboard payload for the admin home screen.
+    DashboardSetupHealthDTO:
+      type: object
+      properties:
+        themeSelected:
+          type: boolean
+        adminExists:
+          type: boolean
+      description: First-run health shown on the admin dashboard.
     Link:
       type: object
       properties:
