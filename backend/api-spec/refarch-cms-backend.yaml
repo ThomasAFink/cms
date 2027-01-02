@@ -570,8 +570,8 @@ components:
           type: integer
           format: int64
       description: |-
-        Live editorial counts for the admin dashboard. Pages, posts, and comments stay at zero until those
-        modules store content.
+        Live editorial counts for the admin dashboard. Pages, posts, and comments stay at zero until
+        those modules store content.
     DashboardRecentItemDTO:
       type: object
       properties:
@@ -608,6 +608,7 @@ components:
           type: boolean
         adminExists:
           type: boolean
+          nullable: true
       description: First-run health shown on the admin dashboard.
     Link:
       type: object

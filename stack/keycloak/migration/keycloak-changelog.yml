@@ -11,4 +11,5 @@ includes:
   - path: 10_add-cms-users.yml
   - path: 11_assign-cms-roles.yml
   - path: 12_set-login-theme.yml
+  - path: 13_add-dashboard-client.yml
   #- path: permissions/P01_init_permissions.yml

@@ -47,6 +47,8 @@ Local CMS users. Each password matches the username:
 
 After login, the backend stores a local profile for the Keycloak subject. `GET /api/profile` returns that profile. `GET /api/profile/staff` and `GET /api/dashboard` accept staff roles and reject `reader`. These endpoints use the default role-based Keycloak client roles. The optional `keycloak-permissions` profile is not supported.
 
+The dashboard reads CMS `admin` role membership with the local Keycloak client `cms-backend` and secret `cms_backend_secret`. That client keeps full scope so the assigned read-only admin roles are present in the service-account token. Re-run `init-keycloak` after pulling a changelog that adds that client. Production installs should replace the local secret and keep the service account limited to `view-clients`, `query-clients`, `view-users`, and `query-users`.
+
 Login sessions idle out after 48 hours and cannot last longer than one week.
 The gateway session timeout is 48 hours.
 

@@ -85,11 +85,6 @@ class RestKeycloakAdminClientTest {
         assertThat(recoveredEmail.get()).isEqualTo("changed@local.cms");
     }
 
-    @Test
-    void givenAdminRoleUsers_thenReportAdminExists() {
-        assertThat(client().hasAdminUser()).isTrue();
-    }
-
     private RestKeycloakAdminClient client() {
         final DataSource dataSource = new DriverManagerDataSource(
                 POSTGRE_SQL_CONTAINER.getJdbcUrl(),
@@ -169,10 +164,6 @@ class RestKeycloakAdminClientTest {
         }
         if (path.endsWith("/clients")) {
             write(exchange, 200, "[{\"id\":\"client-uuid\"}]");
-            return;
-        }
-        if (path.endsWith("/roles/admin/users")) {
-            write(exchange, 200, "[{\"id\":\"user-1\",\"username\":\"admin\"}]");
             return;
         }
         if (path.endsWith("/roles/admin")) {

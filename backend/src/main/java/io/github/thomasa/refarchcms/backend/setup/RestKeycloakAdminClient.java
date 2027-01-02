@@ -108,25 +108,6 @@ public class RestKeycloakAdminClient implements KeycloakAdminClient {
     }
 
     @Override
-    public boolean hasAdminUser() {
-        validateKeycloakUrl();
-        final RestClient client = client();
-        try {
-            final String token = adminToken(client);
-            final String clientUuid = findClientUuid(client, token);
-            final List<Map<String, Object>> users = client.get()
-                    .uri(properties.getUrl() + "/auth/admin/realms/{realm}/clients/{clientUuid}/roles/admin/users",
-                            properties.getRealm(), clientUuid)
-                    .header(AUTHORIZATION, BEARER + token)
-                    .retrieve()
-                    .body(LIST_OF_MAPS);
-            return users != null && !users.isEmpty();
-        } catch (final RestClientResponseException | ResourceAccessException exception) {
-            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Could not read CMS admin users", exception);
-        }
-    }
-
-    @Override
     public void deleteAdminUser(final String subject) {
         validateKeycloakUrl();
         final RestClient client = client();

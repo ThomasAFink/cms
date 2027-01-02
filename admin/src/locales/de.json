@@ -9,6 +9,7 @@
   "common": {
     "yes": "Ja",
     "no": "Nein",
+    "unknown": "Unbekannt",
     "actions": {
       "search": "Suchen",
       "logout": "Abmelden"

@@ -156,4 +156,22 @@ class DashboardIntegrationTest {
 
         assertThat(userProfileRepository.findByKeycloakSubject("editor-subject")).isPresent();
     }
+
+    @Test
+    void givenAdminLookupFailure_thenKeepDashboardAndUnknownAdmin() {
+        keycloakAdminClient.setFailAdminLookup(true);
+
+        restTestClient
+                .get()
+                .uri("/dashboard")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer editor")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(DashboardResponseDTO.class)
+                .value(dashboard -> {
+                    assertThat(dashboard.siteTitle()).isEqualTo("News Desk");
+                    assertThat(dashboard.setupHealth().themeSelected()).isTrue();
+                    assertThat(dashboard.setupHealth().adminExists()).isNull();
+                });
+    }
 }

@@ -59,11 +59,7 @@
             </p>
             <p>
               {{ t("views.dashboard.adminExists") }}
-              {{
-                dashboard.setupHealth?.adminExists
-                  ? t("common.yes")
-                  : t("common.no")
-              }}
+              {{ adminExistsLabel }}
             </p>
           </v-card-text>
         </v-card>
@@ -219,6 +215,17 @@ const profileLabel = computed(() => {
     return t("views.dashboard.profileInternal");
   }
   return t("views.dashboard.unset");
+});
+
+const adminExistsLabel = computed(() => {
+  const adminExists = dashboard.value?.setupHealth?.adminExists;
+  if (adminExists === true) {
+    return t("common.yes");
+  }
+  if (adminExists === false) {
+    return t("common.no");
+  }
+  return t("common.unknown");
 });
 
 onMounted(async () => {
