@@ -54,6 +54,7 @@ logging:
     io.github.thomasa.refarchcms: DEBUG
     org.springframework.cache: TRACE
     org.springframework.web: DEBUG
+    org.springframework.web.client.DefaultRestClient: INFO
 
 # Define the local keycloak configuration here
 # Deduplication-only property

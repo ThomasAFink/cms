@@ -87,4 +87,30 @@ describe("checkReaderSession", () => {
       }),
     ).resolves.toBe(false)
   })
+
+  it("givenUserinfoRedirect_thenRejectInternalReader", async () => {
+    await expect(
+      checkReaderSession({
+        server: false,
+        fetchRaw: fetchStatus({
+          "/api/sso/userinfo": 302,
+        }),
+        apiBase: "http://localhost:8083",
+        ssoUserinfoUrl: "http://keycloak/userinfo",
+      }),
+    ).resolves.toBe(false)
+  })
+
+  it("givenUserinfoRequestFailure_thenRejectInternalReader", async () => {
+    await expect(
+      checkReaderSession({
+        server: false,
+        fetchRaw: async () => {
+          throw new Error("userinfo unavailable")
+        },
+        apiBase: "http://localhost:8083",
+        ssoUserinfoUrl: "http://keycloak/userinfo",
+      }),
+    ).resolves.toBe(false)
+  })
 })

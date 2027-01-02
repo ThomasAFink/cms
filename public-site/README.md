@@ -14,7 +14,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Nuxt listens on port 3000, but the reader site and setup API go through the gateway. Open [http://localhost:8083](http://localhost:8083). Direct port 3000 requests cannot load `/api/public/setup`.
 
 ## Checks
 
