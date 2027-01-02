@@ -10,6 +10,7 @@ import io.github.thomasa.refarchcms.backend.setup.dto.SetupStatusResponseDTO;
 import io.github.thomasa.refarchcms.backend.sitesettings.DeploymentProfile;
 import io.github.thomasa.refarchcms.backend.sitesettings.SiteSettingsRepository;
 import io.github.thomasa.refarchcms.backend.userprofile.UserProfileRepository;
+import java.net.URI;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -115,6 +116,26 @@ class SetupIntegrationTest {
                 .expectStatus().isEqualTo(409);
 
         assertThat(keycloakAdminClient.calls()).hasSize(1);
+    }
+
+    @Test
+    void givenEncodedSetupPath_thenKeepDecomposedAdminPassword() {
+        final String decomposedPassword = "e\u0301setup-pa";
+        final SetupRequestDTO request = new SetupRequestDTO(
+                "News Desk", "en", DeploymentProfile.PUBLIC, "encodedadmin", "encodedadmin@local.cms",
+                decomposedPassword, "starter");
+
+        restTestClient
+                .post()
+                .uri(URI.create("/public/%73etup"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(request)
+                .exchange()
+                .expectStatus().isOk();
+
+        assertThat(keycloakAdminClient.calls()).containsExactly(
+                new RecordingKeycloakAdminClient.Call(
+                        "encodedadmin", "encodedadmin@local.cms", decomposedPassword));
     }
 
     @Test

@@ -11,6 +11,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.StringReader;
+import java.net.URLDecoder;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
@@ -202,7 +203,16 @@ public class NfcRequest extends HttpServletRequestWrapper implements HttpServlet
 
     private boolean isSetupRequest() {
         final String uri = getOriginalRequest().getRequestURI();
-        return uri != null && (uri.endsWith("/public/setup") || uri.endsWith("/api/public/setup"));
+        if (uri == null) {
+            return false;
+        }
+        final String path;
+        try {
+            path = URLDecoder.decode(uri, StandardCharsets.UTF_8);
+        } catch (final IllegalArgumentException exception) {
+            return false;
+        }
+        return path.endsWith("/public/setup") || path.endsWith("/api/public/setup");
     }
 
     /// NFC-normalizes setup JSON fields except `adminPassword`, which must keep the submitted

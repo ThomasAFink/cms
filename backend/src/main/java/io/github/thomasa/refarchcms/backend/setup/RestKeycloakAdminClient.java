@@ -1,6 +1,5 @@
 package io.github.thomasa.refarchcms.backend.setup;
 
-import jakarta.annotation.PostConstruct;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -68,13 +67,15 @@ public class RestKeycloakAdminClient implements KeycloakAdminClient {
         this.provisioningStore = provisioningStore;
     }
 
-    @PostConstruct
+    /// Installed deployments may start without a setup URL, so HTTPS is checked only when setup talks
+    /// to Keycloak.
     /* package */ void validateKeycloakUrl() {
         requireHttpsUnlessLocal(properties.getUrl(), environment);
     }
 
     @Override
     public String createAdminUser(final String username, final String email, final String password) {
+        validateKeycloakUrl();
         final RestClient client = client();
         final String token = adminToken(client);
         ensureSetupNonceAttribute(client, token);
@@ -108,6 +109,7 @@ public class RestKeycloakAdminClient implements KeycloakAdminClient {
 
     @Override
     public void deleteAdminUser(final String subject) {
+        validateKeycloakUrl();
         final RestClient client = client();
         final String token = adminToken(client);
         try {

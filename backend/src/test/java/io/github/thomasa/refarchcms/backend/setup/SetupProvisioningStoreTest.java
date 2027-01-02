@@ -33,18 +33,21 @@ class SetupProvisioningStoreTest {
         final SetupProvisioningStore store = new SetupProvisioningStore(dataSource, transactionManager);
         final TransactionTemplate outer = new TransactionTemplate(transactionManager);
         final AtomicReference<String> originalNonce = new AtomicReference<>();
+        final JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
+        assertThat(jdbcTemplate.queryForObject(
+                "select count(*) from setup_admin_provisioning where username = ?", Integer.class, "setuprollback"))
+                .isZero();
 
         outer.executeWithoutResult(status -> {
-            originalNonce.set(store.nonceFor("setupadmin"));
+            originalNonce.set(store.nonceFor("setuprollback"));
             status.setRollbackOnly();
         });
 
-        final JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
         assertThat(originalNonce.get()).isNotBlank();
         assertThat(jdbcTemplate.queryForObject(
-                "select nonce from setup_admin_provisioning where username = ?", String.class, "setupadmin"))
+                "select nonce from setup_admin_provisioning where username = ?", String.class, "setuprollback"))
                 .isEqualTo(originalNonce.get());
-        assertThat(store.nonceFor("setupadmin")).isEqualTo(originalNonce.get());
+        assertThat(store.nonceFor("setuprollback")).isEqualTo(originalNonce.get());
     }
 
     @Test
